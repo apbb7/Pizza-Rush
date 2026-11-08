@@ -59,6 +59,24 @@
   .compass-arrow{transition:transform .1s linear;display:inline-block;transform-origin:50% 50%;filter:drop-shadow(0 2px 3px rgba(0,0,0,.5));}
   .dist-text{font-size:13px;opacity:.85;}
 
+  #tut-panel{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);width:min(580px,calc(100% - 24px));
+    z-index:40;pointer-events:auto;background:linear-gradient(160deg,var(--night2),var(--night));
+    border:3px solid var(--cheese);border-radius:16px;padding:10px 14px 12px;color:#fff;box-shadow:0 8px 28px rgba(0,0,0,.5);
+    max-height:46vh;overflow:auto;}
+  #tut-panel.ok{border-color:#3ecf6b;}
+  .tut-head{display:flex;justify-content:space-between;align-items:center;font-size:11.5px;opacity:.8;margin-bottom:2px;}
+  .tut-head button{background:none;border:none;color:#ffd9a0;cursor:pointer;font-size:11.5px;text-decoration:underline;padding:2px 4px;}
+  #tut-title{font-weight:800;font-size:16px;margin:2px 0 4px;}
+  #tut-text{font-size:13px;line-height:1.5;}
+  #tut-text b{color:var(--cheese);}
+  .tut-foot{display:flex;justify-content:flex-end;margin-top:8px;}
+  #tut-next{cursor:pointer;border:none;border-radius:10px;padding:8px 16px;font-weight:800;font-size:13px;color:var(--night);background:var(--cheese);box-shadow:0 3px 0 var(--cheese-dark);}
+  #tut-next.soft{background:#4a4f66;color:#fff;box-shadow:0 3px 0 #2c3042;}
+  .challenge-btn{position:absolute;top:80px;right:14px;pointer-events:auto;cursor:pointer;
+    background:var(--cheese);color:var(--night);border:2px solid var(--cheese-dark);border-radius:12px;
+    font-weight:800;font-size:13px;padding:7px 12px;box-shadow:0 3px 0 var(--cheese-dark);white-space:nowrap;}
+  .challenge-btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--cheese-dark);}
+  .challenge-btn.on{right:204px;background:#8a5a9c;color:#fff;border-color:#6a4180;box-shadow:0 3px 0 #6a4180;}
   .rival-panel{position:absolute;top:80px;right:14px;
     min-width:170px;text-align:center;padding:6px 12px;}
   .rival-row{font-size:12.5px;white-space:nowrap;}
@@ -269,7 +287,8 @@
     </div>
   </div>
 
-  <div class="panel rival-panel">
+  <button class="challenge-btn" id="challenge-btn" title="Race Rico's Pizza">🏁 Challenge Mode</button>
+  <div class="panel rival-panel" id="rival-panel" style="display:none;">
     <div class="rival-row">🏆 You <b id="rival-you">0</b> &middot; Rico's <b id="rival-them">0</b></div>
     <div class="bar-track" style="margin:3px auto 0;"><div id="rival-timer-fill" class="bar-fill" style="width:100%;background:#8a5a9c;"></div></div>
   </div>
@@ -330,33 +349,24 @@
 </div>
 
 <!-- START SCREEN -->
+<div id="tut-panel" class="hidden">
+  <div class="tut-head"><span id="tut-step"></span><button id="tut-skip">Skip tutorial</button></div>
+  <div id="tut-title"></div>
+  <div id="tut-text"></div>
+  <div class="tut-foot"><button id="tut-next">Next ▶</button></div>
+</div>
+
 <div class="overlay" id="start-overlay">
   <div class="card">
     <h1 class="title">PIZZA RUSH</h1>
     <div class="tagline">Hot pizzas. Cold deadlines. One scooter.</div>
-    <div class="instructions">
-      <div>🍕 <b>Pick up</b> orders on the driveway outside Tony's Pizza Shop — a glowing green beacon marks the spot, even through buildings. The shop itself is solid, so pull up alongside it rather than through it.</div>
-      <div>📦 <b>Capacity</b> depends on your vehicle — a scooter carries one pizza at a time, a Delivery Van loads up to four in a single stop. Each pizza has its own address and its own freshness clock.</div>
-      <div>🏎️ <b>Rico's Pizza</b> is out delivering too — you'll see their purple car (and a dot on the map) racing around the city. Every couple minutes your deliveries are compared: outdeliver them for a cash bonus, fall behind and they take a cut.</div>
-      <div>⛈️ <b>Call in a storm</b> ($60, next to the garage button) for a supercell that darkens the sky, gusts wind hard enough to push you off course, and drops debris piles in the streets. You can still thread through the wreckage, but fire trucks, ambulances and patrol cars won't — they reroute around blocked streets, and calls for help get a lot more frequent while the storm rages. Survive the full storm for a cash bonus.</div>
-      <div>🧟 <b>Unleash the undead</b> ($80) and the sidewalks empty out — fast zombies converge on you from every direction, and being caught costs you damage. Survive the full 2 minutes for a bigger bonus.</div>
-      <div>🚒 <b>Lightning from a storm</b> can strike and set a building ablaze — Firehouse 7, one block from the shop, dispatches trucks automatically to fight it. Steer clear of the flames yourself, they'll singe your vehicle too.</div>
-      <div>🚑 <b>Medical emergencies</b> pop up on their own around the city — County General dispatches ambulances automatically to treat and transport. No action needed from you, just stay out of their way.</div>
-      <div>🚓 <b>Patrol cars</b> roam the streets from Precinct 12 — speed for too long or plow into traffic/pedestrians near one and you'll go WANTED. Outrun or evade the chase before the timer runs out, or get busted and pay a fine.</div>
-      <div>🏦 <b>Bank robberies</b> happen on their own — a getaway car peels out and a patrol car gives chase. Ram the getaway car yourself for a bigger cash reward than leaving it to the police.</div>
-      <div>🏗️ <b>Construction sites</b> dot the city — cranes, mixers, excavators and crews work for real, and the building actually grows and finishes over time.</div>
-      <div>🛠️ <b>Repair crews</b> move in after the fact — fire-scarred buildings get patched up once the blaze is out, and storm wreckage gets cleared from the streets once the weather passes. Give them room; no deliveries to a building mid-repair.</div>
-      <div>🚁 <b>Helicopters</b>: buy the Pizza Chopper ($550) in the garage — it flies over buildings, rivers and traffic. <b>Hold Space (or E) to ascend, hold Shift (or Q) to descend</b>; let go to hover (on touch, use the ⤒ / ⤓ buttons). Fly with the usual WASD/arrow keys. You must be <b>landed</b> (altitude near zero) on the shop driveway or a drop-off to pick up or deliver. Overhead, the News 9 chopper circles downtown, and the red Rescue chopper from County General backs up the fire trucks when they're all busy.</div>
-      <div>🧭 <b>Follow the arrow</b> above your bike and the red beacon — they always point toward your shop or drop-off.</div>
-      <div>⏱️ <b>Deliver</b> before the freshness meter hits zero — fresher pizza pays better.</div>
-      <div>🚗 <b>Traffic</b> will brake for you if you're in its way, but don't push your luck — and watch out for buildings, too. Break down and you'll pay a repair fee to get back on the road.</div>
-      <div>🌉 <b>Rivers</b> block the way into locked districts — until you buy one, the bridge across is gated shut and there's no way around it. Buy the district and the whole river border opens up for driving, not just the bridge. A wall rings the whole city, too.</div>
-      <div>🗺️ <b>Buy districts</b> with the map button next to the wrench — you can only buy one that's next to a district you already own.</div>
-      <div>🖱️ <b>Drag the mouse</b> (or swipe) to look around, scroll/pinch to zoom.</div>
-      <div>💰 <b>Earn</b> money to upgrade your engine, handling and pizza bag — and buy up new districts.</div>
+    <div class="instructions hidden" id="tut-welcome">
+      <div>🎓 <b>Welcome to Pizza Rush!</b> Since this is your first time, a short <b>guided tutorial</b> starts when you press Start — it walks you through driving, picking up and delivering pizzas, the garage, your driver, districts, traffic and police, the railway, Challenge Mode and everything else. You can skip it any time.</div>
     </div>
     <button class="btn tomato" id="start-btn">Start Delivering 🍕</button>
     <button class="btn" id="driver-start-btn" style="font-size:14px;">🧑 Customize Your Driver</button>
+    <button class="btn" id="challenge-start-btn" style="font-size:14px;">🏁 Challenge Mode: OFF</button>
+    <button class="btn" id="tutorial-replay-btn" style="font-size:14px;">🎓 Replay Tutorial</button>
     <div id="save-status" style="font-size:12px;opacity:.6;margin-top:8px;min-height:16px;"></div>
     <div id="slot-list" style="display:flex;flex-direction:column;gap:6px;margin:8px auto 4px;max-width:340px;"></div>
     <button class="btn" id="newgame-btn" style="background:#2f7d4f;box-shadow:0 4px 0 #285c3c;font-size:14px;margin-top:6px;">➕ New Game</button>
@@ -8483,10 +8493,12 @@ function update(dt){
   updateRailway(dt);
 
   updateRival(dt);
-  rivalRound.timer -= dt;
-  if(rivalRound.timer<=0){
-    settleRivalRound();
-    rivalRound.timer = rivalRound.duration;
+  if(challenge.on){
+    rivalRound.timer -= dt;
+    if(rivalRound.timer<=0){
+      settleRivalRound();
+      rivalRound.timer = rivalRound.duration;
+    }
   }
 
   const lightPhase = currentLightPhase();
@@ -8811,8 +8823,12 @@ function aStar(sc,sr,ec,er){
    with the player/traffic/buildings — it's a scripted path-follower, not
    a physically simulated car, which keeps it from ever getting stuck.
 ========================================================= */
+// Rico starts further down the driveway than the player, towards the street.
+const RICO_SPAWN_X = SHOP_DRIVEWAY_X - 7, RICO_SPAWN_Z = 2.6;
+// The rival race only runs when the player switches Challenge Mode on.
+const challenge = { on:false };
 const rival = {
-  x: SHOP_DRIVEWAY_X, z: 2.6, angle: -Math.PI/2, speed: 0,
+  x: RICO_SPAWN_X, z: RICO_SPAWN_Z, angle: -Math.PI/2, speed: 0,
   mesh: null, wheels: [],
   path: null, pathIndex: 0,
   mode: 'pausedAtShop', pauseTimer: 0.2,
@@ -8828,7 +8844,28 @@ function spawnRival(){
   rival.load = built.load || null;
   rival.mesh.position.set(rival.x, terrainHeightAt(rival.x,rival.z), rival.z);
   rival.mesh.rotation.y = rival.angle;
+  rival.mesh.visible = challenge.on;
   scene.add(rival.mesh);
+}
+
+function setChallenge(on){
+  challenge.on = !!on;
+  if(rival.mesh){
+    if(challenge.on){      // a fresh race: Rico starts on his spot on the driveway, scores reset
+      cancelLoadSeq(rival);
+      rival.x = RICO_SPAWN_X; rival.z = RICO_SPAWN_Z; rival.angle = -Math.PI/2; rival.speed = 0;
+      rival.path = null; rival.pathIndex = 0; rival.mode = 'pausedAtShop'; rival.pauseTimer = 0.2; rival.loaded = false;
+      rival.mesh.position.set(rival.x, terrainHeightAt(rival.x,rival.z), rival.z);
+      rival.mesh.rotation.y = rival.angle;
+      rivalRound.playerCount = 0; rivalRound.rivalCount = 0; rivalRound.timer = rivalRound.duration;
+    } else cancelLoadSeq(rival);
+    rival.mesh.visible = challenge.on;
+  }
+  const rp = document.getElementById('rival-panel'); if(rp) rp.style.display = challenge.on ? 'block' : 'none';
+  const b = document.getElementById('challenge-btn');
+  if(b){ b.classList.toggle('on', challenge.on); b.textContent = challenge.on ? '🏁 Challenge: ON' : '🏁 Challenge Mode'; }
+  const sb = document.getElementById('challenge-start-btn'); if(sb) sb.textContent = '🏁 Challenge Mode: ' + (challenge.on ? 'ON' : 'OFF');
+  if(typeof toast==='function' && state.running) toast(challenge.on ? "🏁 Challenge Mode on — race Rico's Pizza!" : '🏁 Challenge Mode off — no rival', null);
 }
 
 function computeRoadPath(fromX,fromZ,toX,toZ){
@@ -8859,8 +8896,9 @@ function settleRivalRound(){
 }
 
 function updateRival(dt){
-  if(!rival.mesh) return;
+  if(!rival.mesh || !challenge.on) return;
   updateLoadSeq(rival, dt);
+  if(rival.mode==='pausedAtShop' || rival.mode==='pausedAtDropoff') rival.speed = 0;
 
   // Rico is loaded by his own chef at the shop, just like the player: he
   // can't leave until his trunk is closed, and his chef works at a fixed pace.
@@ -8887,7 +8925,7 @@ function updateRival(dt){
           rival.pauseTimer = 1.0; // nothing available yet — try again shortly
         }
       } else {
-        rival.path = computeRoadPath(rival.x, rival.z, SHOP_DRIVEWAY_X, 0);
+        rival.path = computeRoadPath(rival.x, rival.z, RICO_SPAWN_X, 0);
         rival.pathIndex = 0;
         rival.mode = rival.path ? 'toShop' : 'pausedAtDropoff';
         if(!rival.path) rival.pauseTimer = 1.0;
@@ -8905,7 +8943,7 @@ function updateRival(dt){
   const target = rival.path[rival.pathIndex];
   const dx = target.x-rival.x, dz = target.z-rival.z;
   const dist = Math.hypot(dx,dz);
-  if(dist < 4){
+  if(dist < Math.max(4, rival.speed*0.2)){
     rival.pathIndex++;
     if(rival.pathIndex >= rival.path.length){
       if(rival.mode==='toDropoff'){
@@ -8924,9 +8962,13 @@ function updateRival(dt){
   let rel = bearing - rival.angle;
   while(rel>Math.PI) rel-=Math.PI*2;
   while(rel<-Math.PI) rel+=Math.PI*2;
-  const maxTurn = 2.6*dt;
+  // Rico can go as fast as whatever you're driving (capped for the helicopter, since he stays on the roads),
+  // easing off for sharp corners and speeding up again on the straights.
+  const top = Math.min(50, vehicleDefs[state.currentVehicle].maxSpeed + state.upgrades.engine.level*4);
+  const want = top * Math.max(0.45, 1 - Math.abs(rel)*0.55);
+  rival.speed += Math.max(-40*dt, Math.min(18*dt, want - rival.speed));
+  const maxTurn = (2.6 + rival.speed*0.12)*dt;
   rival.angle += Math.max(-maxTurn, Math.min(maxTurn, rel));
-  rival.speed = rival.cruiseSpeed;
   rival.x += Math.sin(rival.angle)*rival.speed*dt;
   rival.z += Math.cos(rival.angle)*rival.speed*dt;
   const gy = terrainHeightAt(rival.x, rival.z);
@@ -9224,7 +9266,7 @@ function drawMinimap(){
     }
   });
 
-  if(rival.mesh){
+  if(rival.mesh && challenge.on){
     const rx=mapX(rival.x), rz=mapZ(rival.z);
     mctx.fillStyle='#8a5a9c';
     mctx.beginPath(); mctx.arc(rx,rz,4.5,0,Math.PI*2); mctx.fill();
@@ -9234,31 +9276,21 @@ function drawMinimap(){
   const px=Math.max(MM_PAD,Math.min(MM_W-MM_PAD,mapX(player.x))), pz=Math.max(MM_PAD,Math.min(MM_H-MM_PAD,mapZ(player.z)));
   mctx.fillStyle='rgba(66,133,244,0.15)';
   mctx.beginPath(); mctx.arc(px,pz,14,0,Math.PI*2); mctx.fill();
-  mctx.fillStyle='#fff';
-  mctx.beginPath(); mctx.arc(px,pz,6.5,0,Math.PI*2); mctx.fill();
-  mctx.fillStyle='#4285f4';
-  mctx.beginPath(); mctx.arc(px,pz,5,0,Math.PI*2); mctx.fill();
-  const fwdX = Math.sin(player.angle);
-  const fwdY = -Math.cos(player.angle);
+  // Player marker: the blue arrow, centred on the player and pointing the way they're facing.
   mctx.save();
   mctx.translate(px, pz);
-  mctx.fillStyle = 'rgba(66,133,244,0.82)';
+  mctx.rotate(player.angle);
+  mctx.fillStyle = '#4285f4';
   mctx.strokeStyle = '#fff';
-  mctx.lineWidth = 0.8;
+  mctx.lineWidth = 1.3;
+  mctx.lineJoin = 'round';
   mctx.beginPath();
-  const coneAngle = Math.atan2(fwdX, -fwdY);
-  mctx.save();
-  mctx.translate(px, pz);
-  mctx.rotate(coneAngle);
-  mctx.beginPath();
-  mctx.moveTo(0, -14);
-  mctx.lineTo( 6, -3);
-  mctx.lineTo( 0, -6);
-  mctx.lineTo(-6, -3);
+  mctx.moveTo(0, -8);
+  mctx.lineTo( 6.5, 6);
+  mctx.lineTo( 0, 2.5);
+  mctx.lineTo(-6.5, 6);
   mctx.closePath();
   mctx.fill(); mctx.stroke();
-  mctx.restore();
-
   mctx.restore();
 
   mctx.restore(); // the clip - the old code never popped this, leaking one canvas state per frame
@@ -9579,6 +9611,8 @@ function refreshPlayerLook(){
 }
 document.getElementById('driver-btn').addEventListener('click', ()=>openDriverEditor(false));
 document.getElementById('driver-start-btn').addEventListener('click', ()=>openDriverEditor(true));
+document.getElementById('challenge-btn').addEventListener('click', ()=>setChallenge(!challenge.on));
+document.getElementById('challenge-start-btn').addEventListener('click', ()=>setChallenge(!challenge.on));
 document.getElementById('driver-garage-btn').addEventListener('click', ()=>openDriverEditor(true));
 document.getElementById('driver-done').addEventListener('click', closeDriverEditor);
 document.getElementById('driver-random').addEventListener('click', ()=>{
@@ -9672,16 +9706,18 @@ document.getElementById('zombie-btn').addEventListener('click', ()=>{
 
 // Menu buttons act the instant the pointer goes DOWN (a normal click waits for release, and is lost
 // if the button shifts under the finger or the page hitches). Keyboard/programmatic clicks still work.
-function fastPress(el, fn){
+function fastPress(el, fn, opts){
   let lastDown = -1e9;
   el.addEventListener('pointerdown', e=>{ if(e.button>0) return; lastDown = performance.now(); e.preventDefault(); fn(e); });
-  el.addEventListener('click', e=>{ if(performance.now()-lastDown < 900) return; fn(e); });
+  // pointerOnly: a real mouse/touch click (detail>0) never repeats the press — only keyboard/programmatic clicks do
+  el.addEventListener('click', e=>{ if(performance.now()-lastDown < 900) return; if(opts && opts.pointerOnly && e.detail>0) return; fn(e); });
 }
 fastPress(document.getElementById('start-btn'), ()=>{
   if(document.getElementById('start-overlay').classList.contains('hidden')) return;
   document.getElementById('start-overlay').classList.add('hidden');
   state.running = true;
   SFX.init(); SFX.engineStart();
+  if(tut.pending){ tut.pending = false; setTimeout(tutStart, 700); }
   // Fade the control hint out once the player's had a chance to read it,
   // instead of leaving it on screen for the whole session.
   setTimeout(()=>{ document.getElementById('hint').classList.add('faded'); }, 9000);
@@ -9704,16 +9740,145 @@ function renderSlots(){
     b.textContent = '💾 '+s.name+' — $'+(s.money||0).toFixed(2)+' · '+(s.deliveries||0)+' deliveries'+(active?'  (selected)':'');
     fastPress(b, async ()=>{ if(active){ startActiveGame(); } else { await writeNav({ slot:s.id, autostart:true }); location.reload(); } });
     const d = document.createElement('button'); d.className = 'btn'; d.textContent = '🗑️'; d.title = 'Delete this saved game';
-    d.style.cssText = 'font-size:13px;padding:10px;background:#8a2d2d;box-shadow:0 4px 0 #5a1c1c;';
-    fastPress(d, async ()=>{
-      if(!confirm('Delete "'+s.name+'" for good?')) return;
-      if(window.storage) try{ await window.storage.delete(slotKey(s.id)); }catch(e){}
-      slotIndex = slotIndex.filter(x=>x.id!==s.id); await storeSlotIndex();
-      await writeNav({ slot:(slotIndex[0]||{}).id || ('n'+Date.now().toString(36)) });
-      location.reload();
-    });
+    const DEL_BG = 'background:#8a2d2d;box-shadow:0 4px 0 #5a1c1c;', ARMED_BG = 'background:#e23b3b;box-shadow:0 4px 0 #8f1f1f;';
+    const delCss = bg => 'font-size:13px;padding:10px 0;min-width:74px;flex:none;white-space:nowrap;'+bg;
+    d.style.cssText = delCss(DEL_BG);
+    // No pop-up confirm (it can be blocked or lag): tap once to arm, tap again within 3 s to delete. The row vanishes at once.
+    let armed = false, armTimer = 0;
+    const disarm = ()=>{ armed = false; d.textContent = '🗑️'; d.style.cssText = delCss(DEL_BG); };
+    fastPress(d, ()=>{
+      if(!armed){
+        armed = true; d.textContent = 'Sure?'; d.style.cssText = delCss(ARMED_BG);
+        clearTimeout(armTimer); armTimer = setTimeout(disarm, 3000);
+        return;
+      }
+      clearTimeout(armTimer);
+      row.remove();
+      slotIndex = slotIndex.filter(x=>x.id!==s.id);
+      if(active) document.getElementById('save-status').textContent = 'Deleting…';
+      (async ()=>{
+        if(window.storage) try{ await window.storage.delete(slotKey(s.id)); }catch(e){}
+        await storeSlotIndex();
+        if(active){      // the loaded game was the one deleted: restart on another save
+          await writeNav({ slot:(slotIndex[0]||{}).id || ('n'+Date.now().toString(36)) });
+          location.reload();
+        }
+      })();
+    }, { pointerOnly:true });
     row.appendChild(b); row.appendChild(d); list.appendChild(row);
   });
+}
+
+
+/* =========================================================
+   FIRST-TIME TUTORIAL — is the game's how-to (it replaced the written directions).
+   Some steps wait for you to actually do the thing (drive, pick up, deliver, open the garage…);
+   the rest are short notes. Everything in the written directions is covered here.
+   The written directions are gone; the start screen has a "Replay Tutorial" button.
+========================================================= */
+const TUT_KEY = 'pizzaRush.tutorialDone';
+function tutIsDone(){ try{ return localStorage.getItem(TUT_KEY)==='1'; }catch(e){ return false; } }
+function tutMarkDone(){ try{ localStorage.setItem(TUT_KEY,'1'); }catch(e){} }
+const _open = id => !document.getElementById(id).classList.contains('hidden');
+const tut = { on:false, pending:false, i:0, okAt:0, ctx:{} };
+const TUT_STEPS = [
+  { title:"🚗 Let's drive!",
+    text:"Use <b>W A S D</b> (or the arrow keys / on-screen buttons) to drive. <b>B</b> uses a stored speed boost and <b>F</b> gets you out on foot. <b>Drag</b> the mouse (or swipe) to look around and <b>scroll / pinch</b> to zoom. Drive a little way to continue.",
+    enter:()=>{ tut.ctx.x0 = player.x; tut.ctx.z0 = player.z; },
+    check:()=>Math.hypot(player.x-tut.ctx.x0, player.z-tut.ctx.z0) > 25 },
+  { title:"🍕 Pick up an order",
+    text:"Drive onto the <b>driveway</b> outside Tony's Pizza Shop — a glowing <b>green beacon</b> marks the spot, even through buildings. The shop itself is solid, so pull up alongside it rather than through it. A chef loads your pizza before you can leave.",
+    check:()=>state.orders.length>0 },
+  { title:"📦 Capacity",
+    text:"How many pizzas you carry depends on your vehicle — a scooter carries <b>one</b> at a time, a Delivery Van loads up to <b>four</b> in a single stop. Each pizza has its own address and its own freshness clock." },
+  { title:"⏱️ Deliver it!",
+    text:"Follow the <b>arrow</b> above your vehicle and the <b>red beacon</b> — they always point to your drop-off (or back to the shop). Deliver before the <b>freshness meter</b> hits zero: fresher pizza pays better. Traffic brakes if you're in its way, but don't push your luck — hit things and your damage bar drops; break down and you pay a repair fee.",
+    enter:()=>{ tut.ctx.d0 = state.deliveries; },
+    check:()=>state.deliveries > tut.ctx.d0 },
+  { title:"🗺️ The minimap",
+    text:"The <b>blue arrow</b> is you and points the way you're facing. The map also shows your orders (🏠, the urgent one pulses and has a route line), fires 🔥, medical emergencies 🚨, patrol cars, the railway with its gates and train, and — in Challenge Mode — Rico." },
+  { title:"🔧 Open the garage",
+    text:"Tap the <b>🔧 button</b> at the top right to open the garage.",
+    check:()=>_open('shop-overlay') },
+  { title:"🔧 The garage",
+    text:"Earn money to upgrade your <b>engine, handling and pizza bag</b> and to buy new vehicles. Each vehicle holds a different number of pizzas: if you switch to one that holds <b>fewer</b> than you're carrying, the extra orders are <b>cancelled</b> (no penalty — the order you're heading for is kept); a vehicle with the same or more room keeps them all. Close the garage to go on.",
+    check:()=>!_open('shop-overlay') },
+  { title:"🧑 Your driver",
+    text:"Tap the <b>🧑 button</b> (next to the wrench) to customize your driver.",
+    check:()=>driverOpen },
+  { title:"🧑 Make it yours",
+    text:"Every vehicle on the road has a person at the wheel, and everyone in the city has their own face. Pick face, skin, hair, eyes, brows, nose, mouth, facial hair, glasses, freckles, hat and shirt, then press <b>Done</b>. Your look is saved in this browser and shows in every vehicle you drive.",
+    check:()=>!driverOpen },
+  { title:"🗺️ Buy districts",
+    text:"Tap the <b>🗺️ button</b> (next to the wrench) to see the districts you can buy.",
+    check:()=>_open('districts-overlay') },
+  { title:"🌉 Districts & rivers",
+    text:"You can only buy a district that's <b>next to one you already own</b>. <b>Rivers</b> block the way into locked districts — until you buy one, the bridge across is gated shut and there's no way around it; buy the district and the whole river border opens up, not just the bridge. A wall rings the whole city, too. Close the window to go on.",
+    check:()=>!_open('districts-overlay') },
+  { title:"🚦 Lights, stop signs & traffic",
+    text:"Downtown intersections have <b>traffic lights</b> (the lit colour is the real signal); most other intersections are <b>all-way stops</b> with a STOP sign on each corner. Traffic stops at red, rolls through a yellow it can't stop for, and takes turns at stop signs. Cars on the right side of each road all go the same way. The odd driver runs a light or sign — a nearby patrol car chases them, pulls them over, writes a ticket, and both drive on." },
+  { title:"🚓 Police & crime",
+    text:"<b>Patrol cars</b> roam from Precinct 12 — speed for too long, or plow into traffic or pedestrians near one, and you go <b>WANTED</b>. Outrun or evade the chase before the timer runs out, or get busted and pay a fine. <b>Bank robberies</b> happen on their own: a getaway car peels out and a patrol car gives chase — ram the getaway car yourself for a bigger reward than leaving it to the police." },
+  { title:"🚆 The railway",
+    text:"A railway runs the whole length of the map, north to south, through the lawn blocks west of downtown. Every street crossing has <b>gates, flashing red lights, a crossbuck sign and a bell</b> — traffic waits for them, and so should you. The train does <b>200 mph</b>, leaves the city, and a few seconds later a new one returns from the other side. <b>Getting hit takes almost your whole damage bar</b> — at three-quarters health or less it's an instant breakdown (fatal on foot). A helicopter flying high is safe. The minimap shows the track, the gates and the train." },
+  { title:"🏁 Challenge Mode",
+    text:"Want a rival? Press the <b>🏁 Challenge Mode</b> button at the top right to bring out Rico's Pizza.",
+    check:()=>challenge.on },
+  { title:"🏆 Racing Rico's Pizza",
+    text:"Rico's purple car (and a dot on the map) now delivers in parallel with you — and can go as <b>fast as whatever you're driving</b>. Every couple of minutes your deliveries are compared: outdeliver him for a cash bonus, fall behind and he takes a cut. Press the button again any time to switch Challenge Mode off for a relaxed game." },
+  { title:"⛈️ Make some trouble",
+    text:"Next to the garage button: <b>⛈️ call in a storm</b> ($60) — a supercell darkens the sky, gusts wind hard enough to push you off course and drops debris piles in the streets; fire trucks, ambulances and patrol cars reroute around blocked streets, and calls for help get a lot more frequent. Survive the full storm for a bonus. <b>🧟 Unleash the undead</b> ($80): fast zombies converge from every direction and being caught costs damage — survive 2 minutes for a bigger bonus. <b>🚦</b> causes rush-hour gridlock." },
+  { title:"🚒 Fires, medics & crews",
+    text:"<b>Lightning</b> from a storm can set a building ablaze — Firehouse 7, one block from the shop, dispatches trucks automatically (steer clear of flames, they singe your vehicle). <b>Medical emergencies</b> pop up on their own and County General sends ambulances. <b>Construction sites</b> dot the city — cranes, mixers, excavators and crews work for real and buildings grow and finish over time. <b>Repair crews</b> patch fire-scarred buildings and clear storm wreckage afterwards; no deliveries to a building mid-repair." },
+  { title:"🚁 Helicopters",
+    text:"Buy the <b>Pizza Chopper</b> ($550) in the garage — it flies over buildings, rivers and traffic. <b>Hold Space (or E) to ascend, Shift (or Q) to descend</b>; let go to hover (on touch use the ⤒ / ⤓ buttons) and fly with WASD. You must be <b>landed</b> on the driveway or a drop-off to pick up or deliver. Overhead the News 9 chopper circles downtown, and the red Rescue chopper backs up the fire trucks." },
+  { title:"🌳 City details",
+    text:"<b>Cones and mailboxes</b> go flying a long way when you hit them and stay wherever they land. Downtown sidewalks have trees on little green patches and lampposts in neat rows, with one on every corner. Rivers, the city wall and the far barrier keep you in bounds." },
+  { title:"💰 You're ready!",
+    text:"Deliver pizzas, earn money, upgrade your engine, handling and pizza bag, and buy up new districts. Have fun — and replay this tutorial any time from the start screen." }
+];
+
+function tutRender(){
+  const S = TUT_STEPS[tut.i];
+  document.getElementById('tut-step').textContent = '🎓 Tutorial '+(tut.i+1)+'/'+TUT_STEPS.length;
+  document.getElementById('tut-title').textContent = S.title;
+  document.getElementById('tut-text').innerHTML = S.text;
+  const nx = document.getElementById('tut-next');
+  nx.textContent = tut.i===TUT_STEPS.length-1 ? 'Finish ✔' : (S.check ? 'Skip step ▶' : 'Next ▶');
+  nx.classList.toggle('soft', !!S.check);
+  document.getElementById('tut-panel').classList.remove('ok');
+  tut.okAt = 0;
+}
+function tutEnter(){ const S = TUT_STEPS[tut.i]; if(S.enter) S.enter(); tutRender(); if(S.check && S.check()) tutOk(); }
+function tutOk(){ tut.okAt = performance.now()+900; document.getElementById('tut-panel').classList.add('ok'); document.getElementById('tut-title').textContent = '✅ '+TUT_STEPS[tut.i].title; }
+function tutNext(){
+  tut.i++;
+  if(tut.i >= TUT_STEPS.length){ tutFinish(); return; }
+  tutEnter();
+}
+function tutFinish(){
+  tut.on = false; tutMarkDone();
+  document.getElementById('tut-panel').classList.add('hidden');
+  if(state.running) toast('🎓 Tutorial complete — good luck out there!', 'good');
+}
+function tutStart(){
+  tut.on = true; tut.i = 0;
+  document.getElementById('tut-panel').classList.remove('hidden');
+  tutEnter();
+}
+setInterval(()=>{
+  if(!tut.on || !state.running) return;
+  const S = TUT_STEPS[tut.i];
+  if(tut.okAt){ if(performance.now()>=tut.okAt) tutNext(); }
+  else if(S.check && S.check()) tutOk();
+}, 250);
+document.getElementById('tut-next').addEventListener('click', ()=>{ if(tut.on) tutNext(); });
+document.getElementById('tut-skip').addEventListener('click', ()=>{ if(tut.on) tutFinish(); });
+document.getElementById('tutorial-replay-btn').addEventListener('click', ()=>{ tut.pending = true; startActiveGame(); });
+// The tutorial is the game's only how-to: it starts by itself for first-time players, and anyone can replay it from the start screen.
+function setupTutorialIntro(first){
+  tut.pending = !!first;
+  document.getElementById('tut-welcome').classList.toggle('hidden', !first);
 }
 
 async function boot(){
@@ -9755,6 +9920,7 @@ async function boot(){
     saveEl.textContent = 'New game — starting fresh.';
   }
   renderSlots();
+  setupTutorialIntro(!hasSave && !tutIsDone());
 
   const _sceneBeforeTown = scene.children.length;
   buildTown();
