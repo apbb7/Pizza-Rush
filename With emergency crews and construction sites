@@ -124,9 +124,23 @@
   .crime-row b{color:#ffc43d;}
   @keyframes crimePulse{0%,100%{box-shadow:0 0 0 rgba(255,196,61,0);}50%{box-shadow:0 0 10px rgba(255,196,61,.6);}}
 
+  #rain-sheet{position:absolute;inset:0;pointer-events:none;z-index:7;opacity:0;mix-blend-mode:screen;
+    background-size:256px 256px;animation:rainfall .3s linear infinite;}
+  #rain-sheet::after{content:'';position:absolute;inset:0;background-image:inherit;background-size:384px 384px;
+    opacity:.7;animation:rainfall2 .45s linear infinite;}
+  @keyframes rainfall{from{background-position:0 0}to{background-position:-30px 256px}}
+  @keyframes rainfall2{from{background-position:0 0}to{background-position:-46px 384px}}
+  #news-ticker{position:absolute;top:16px;left:50%;transform:translateX(-50%);max-width:min(44vw,460px);z-index:6;pointer-events:none;
+    background:rgba(20,24,40,.88);border:1.5px solid rgba(244,194,77,.7);border-radius:10px;padding:6px 12px;font-size:12.5px;font-weight:700;
+    color:#fff6e8;opacity:0;transition:opacity .4s;text-align:left;line-height:1.3;}
+  #news-ticker.show{opacity:1;}
+  #news-ticker b{color:#f4c24d;letter-spacing:1px;margin-right:6px;}
   #lightning-flash{position:absolute;inset:0;background:#fff;opacity:0;
     pointer-events:none;z-index:8;}
 
+  body.big-text .hud, body.big-text .card, body.big-text #toast-area{zoom:1.22;}
+  body.calm #rain-sheet{animation-duration:.9s,1.3s;}
+  .keybtn{min-width:92px;}
   .minimap-panel{position:absolute;bottom:18px;left:14px;padding:0;
     background:#fff;border-radius:10px;overflow:hidden;
     box-shadow:0 2px 8px rgba(0,0,0,.35),0 0 0 1px rgba(0,0,0,.12);
@@ -262,15 +276,17 @@
       <div class="status-row">
         🛵 <div class="bar-track"><div id="damage-fill" class="bar-fill" style="width:100%;background:#3e8e5b;"></div></div>
       </div>
-      <div class="status-row money-row">🍕 <span id="money-text">$0.00</span></div>
+      <div class="status-row money-row">🍕 <span id="money-text">$0.00</span><span id="rating-text" style="font-size:12px;opacity:.9;margin-left:8px;"></span></div>
       <div class="status-row" id="debt-row" style="display:none;color:#ffb3a8;font-size:12px;">💳 Owed: <span id="debt-text">$0.00</span></div>
     </div>
     <div class="icon-btn-group">
       <div class="icon-btn" id="sound-btn" title="Sound on/off (M)">🔊</div>
       <div class="icon-btn" id="districts-btn" title="Buy Districts">🗺️</div>
-      <div class="icon-btn" id="storm-btn" title="Call In a Storm ($60)">⛈️</div>
-      <div class="icon-btn" id="zombie-btn" title="Unleash the Undead ($80)">🧟</div>
-      <div class="icon-btn" id="gridlock-btn" title="Cause Rush Hour Gridlock (free)">🚦</div>
+      <div class="icon-btn" id="radio-btn" title="Radio">📻</div>
+      <div class="icon-btn" id="stats-btn" title="Stats, rating & daily goals">📊</div>
+      <div class="icon-btn" id="settings-btn" title="Settings">⚙️</div>
+      <div class="icon-btn" id="duty-btn" title="Emergency duty — drive the ambulance or fire engine">🚨</div>
+      <div class="icon-btn" id="obstacles-btn" title="Obstacles — storm, zombies, gridlock">🚧</div>
       <div class="icon-btn" id="driver-btn" title="Customize Driver">🧑</div>
       <div class="icon-btn" id="shop-btn" title="Garage">🔧</div>
     </div>
@@ -278,6 +294,7 @@
 
   <div class="panel order-panel" id="order-panel">
     <div class="order-line" id="order-line">🍕 Head to the shop's driveway</div>
+    <div id="order-extra" style="display:none;font-size:12px;font-weight:800;margin-bottom:4px;"></div>
     <div class="bar-track" id="fresh-track" style="margin:0 auto;display:none;"><div id="fresh-fill" class="bar-fill" style="width:100%;background:#f4c24d;"></div></div>
     <div class="compass-row" id="compass-row" style="display:flex;">
       <svg id="compass-arrow" class="compass-arrow" viewBox="0 0 24 24" width="28" height="28">
@@ -321,6 +338,8 @@
     <canvas id="minimap" width="260" height="175"></canvas>
   </div>
 
+  <div id="news-ticker"></div>
+  <div id="rain-sheet"></div>
   <div id="lightning-flash"></div>
 
   <div id="toast-wrap"></div>
@@ -370,6 +389,58 @@
     <div id="save-status" style="font-size:12px;opacity:.6;margin-top:8px;min-height:16px;"></div>
     <div id="slot-list" style="display:flex;flex-direction:column;gap:6px;margin:8px auto 4px;max-width:340px;"></div>
     <button class="btn" id="newgame-btn" style="background:#2f7d4f;box-shadow:0 4px 0 #285c3c;font-size:14px;margin-top:6px;">➕ New Game</button>
+  </div>
+</div>
+
+<!-- STATS MODAL -->
+<div class="overlay hidden" id="stats-overlay">
+  <div class="card garage-card">
+    <div class="garage-hazard"></div>
+    <h1 class="title" style="font-size:32px;margin-top:6px;">📊 STATS</h1>
+    <div class="garage-sub">Your rating, today's goals and lifetime numbers</div>
+    <div id="stats-body"></div>
+    <button class="btn" id="stats-close">Back to the Streets</button>
+  </div>
+</div>
+
+<!-- SETTINGS MODAL -->
+<div class="overlay hidden" id="settings-overlay">
+  <div class="card garage-card">
+    <div class="garage-hazard"></div>
+    <h1 class="title" style="font-size:32px;margin-top:6px;">⚙️ SETTINGS</h1>
+    <div class="garage-sub">Graphics, accessibility and controls — saved on this device</div>
+    <div class="garage-section-label">🖥️ Graphics</div>
+    <div id="set-graphics"></div>
+    <div class="garage-section-label">♿ Accessibility</div>
+    <div id="set-access"></div>
+    <div class="garage-section-label">⌨️ Keyboard controls</div>
+    <div id="set-keys"></div>
+    <div class="garage-section-label">🎮 Gamepad</div>
+    <div class="shop-row"><div class="shop-info"><div class="shop-desc">Plug in a controller and it just works: <b>left stick</b> steers, <b>RT</b> gas, <b>LT</b> brake/reverse, <b>A</b> ascend, <b>B</b> descend, <b>X</b> boost, <b>Y</b> hop out / back in.</div></div></div>
+    <button class="btn" id="settings-reset">Reset controls</button>
+    <button class="btn" id="settings-close">Back to the Streets</button>
+  </div>
+</div>
+
+<!-- EMERGENCY DUTY MODAL -->
+<div class="overlay hidden" id="duty-overlay">
+  <div class="card garage-card">
+    <div class="garage-hazard"></div>
+    <h1 class="title" style="font-size:32px;margin-top:6px;">🚨 EMERGENCY DUTY</h1>
+    <div class="garage-sub">Swap the pizza route for sirens — <span id="duty-stat">no shift running</span></div>
+    <div id="duty-list"></div>
+    <button class="btn" id="duty-close">Back to the Streets</button>
+  </div>
+</div>
+
+<!-- OBSTACLES MODAL -->
+<div class="overlay hidden" id="obstacles-overlay">
+  <div class="card garage-card">
+    <div class="garage-hazard"></div>
+    <h1 class="title" style="font-size:32px;margin-top:6px;">🚧 OBSTACLES</h1>
+    <div class="garage-sub">Make some trouble — balance: <b id="obst-money">$0.00</b></div>
+    <div id="obstacle-list"></div>
+    <button class="btn" id="obstacles-close">Back to the Streets</button>
   </div>
 </div>
 
@@ -436,6 +507,21 @@
 (function(){
 "use strict";
 
+/* The town is generated with Math.random(); seed it once per device so the city is the same every visit
+   (that is what lets a collapsed building stay collapsed in a saved game). Real randomness is restored
+   right before the game starts running. */
+const _realRandom = Math.random;
+(function seedWorld(){
+  let seed = 0;
+  try{ seed = parseInt(localStorage.getItem('pizza-rush-world-seed')||'',10) || 0; }catch(e){}
+  if(!seed){
+    seed = Math.floor(Math.random()*2147483646)+1;
+    try{ localStorage.setItem('pizza-rush-world-seed', String(seed)); }catch(e){}
+  }
+  let a = seed|0;
+  Math.random = function(){ a=(a+0x6D2B79F5)|0; let t=Math.imul(a^(a>>>15),1|a); t=(t+Math.imul(t^(t>>>7),61|t))^t; return ((t^(t>>>14))>>>0)/4294967296; };
+})();
+
 /* =========================================================
    CONSTANTS
 ========================================================= */
@@ -501,19 +587,23 @@ const state = {
     engine:    { level:0, max:3, cost:[40,90,160] },
     handling:  { level:0, max:3, cost:[40,90,160] },
     insulation:{ level:0, max:3, cost:[35,70,120] },
-    chef:      { level:0, max:3, cost:[30,65,110] }
+    chef:      { level:0, max:3, cost:[30,65,110] },
+    bag:       { level:0, max:2, cost:[90,180] },
+    courier:   { level:0, max:3, cost:[150,300,500] }
   }
 };
 
 const foot = { on:false, air:false, vx:0, vy:0, vz:0, vang:0, runner:null, beacon:null, phase:0 };           // 🚶 on-foot mode (see GRIDLOCK block)
+const duty = { on:false, kind:null, prev:null, mission:null, earned:0, count:0, nextCallIn:0, sirenT:0, pa:null, water:null, waterGroup:null, _line:'' };   // 🚨 emergency-duty shift (see EMERGENCY DUTY block)
 const gridlock = { active:false, t:0, dur:55, cx:0, cz:0, S:105, cooldown:0, nextIn:80+Math.random()*40, cars:[], honkT:0, sideT:0, clk:0 };
 function baseStats(){
   const v = vehicleDefs[state.currentVehicle];
   if(foot.on) return { maxSpeed:7.8, accel:36, turnRate:5.5, armor:1, decay:(100/50) * v.decayMul * (1 - state.upgrades.insulation.level*0.10) };
+  const _sn = v.isAircraft ? 0 : env.snow;       // snow makes the roads slick for anything with wheels
   return {
-    maxSpeed: v.maxSpeed + state.upgrades.engine.level*4,
-    accel: v.accel + state.upgrades.engine.level*3,
-    turnRate: v.turnRate + state.upgrades.handling.level*0.35,
+    maxSpeed: (v.maxSpeed + state.upgrades.engine.level*4) * (1-0.10*_sn),
+    accel: (v.accel + state.upgrades.engine.level*3) * (1-0.25*_sn),
+    turnRate: (v.turnRate + state.upgrades.handling.level*0.35) * (1-0.28*_sn),
     armor: v.armor * (1 - state.upgrades.handling.level*0.12),           // damage multiplier
     decay: (100/50) * v.decayMul * (1 - state.upgrades.insulation.level*0.10) // freshness pts/sec — hard mode: fast base decay, insulation only trims 10% per level
   };
@@ -570,12 +660,16 @@ async function saveProgress(){
         engine:     state.upgrades.engine.level,
         handling:   state.upgrades.handling.level,
         insulation: state.upgrades.insulation.level,
-        chef:       state.upgrades.chef.level
+        chef:       state.upgrades.chef.level,
+        bag:        state.upgrades.bag.level,
+        courier:    state.upgrades.courier.level
       },
       ownedVehicles:  state.ownedVehicles,
-      currentVehicle: state.currentVehicle,
+      currentVehicle: (duty.on && duty.prev) ? duty.prev : state.currentVehicle,
       ownedDecals:    state.ownedDecals,
-      equippedDecals: state.equippedDecals
+      equippedDecals: state.equippedDecals,
+      ruins:          ruins.map(r=>({ x:r.b.x, z:r.b.z })),
+      cd:             { storm:stormState.cooldownTimer, zombie:zombieState.cooldownTimer, gridlock:gridlock.cooldown }
     }));
   } catch(e){}
 }
@@ -589,9 +683,10 @@ async function loadAndApply(){
     if(sv.money        != null) state.money        = sv.money;
     if(sv.debt         != null) state.debt         = sv.debt;
     if(sv.deliveries   != null) state.deliveries   = sv.deliveries;
+    applySavedWorld(sv);
     if(sv.unlocked)  Object.keys(sv.unlocked).forEach(k=>{ if(sv.unlocked[k]) state.unlocked[k] = true; });
     if(sv.upgrades){
-      ['engine','handling','insulation','chef'].forEach(k=>{
+      ['engine','handling','insulation','chef','bag','courier'].forEach(k=>{
         if(sv.upgrades[k] != null)
           state.upgrades[k].level = Math.min(state.upgrades[k].max, sv.upgrades[k]);
       });
@@ -613,9 +708,33 @@ scene.fog = new THREE.Fog(0xcfe3ee, 200, 1100);
 const camera = new THREE.PerspectiveCamera(62, window.innerWidth/window.innerHeight, 0.5, 1200);   // near 0.5 (was 0.1): far less z-fighting/flicker at altitude
 camera.position.set(0, 14, -16);
 
+/* ===== SETTINGS (saved in this browser) ===== */
+const SETTINGS_KEY = 'pizza-rush-settings';
+const DEFAULT_BINDS = { f:'KeyW', b:'KeyS', l:'KeyA', r:'KeyD', u:'Space', d:'ShiftLeft', boost:'KeyB', foot:'KeyF' };
+const ALT_BINDS = { f:['ArrowUp'], b:['ArrowDown'], l:['ArrowLeft'], r:['ArrowRight'], u:['KeyE'], d:['ShiftRight','KeyQ'] };
+const settings = { quality:'high', calm:false, bigText:false, cbMap:false, binds:Object.assign({}, DEFAULT_BINDS) };
+try{
+  const sv = JSON.parse(localStorage.getItem(SETTINGS_KEY)||'null');
+  if(sv && typeof sv==='object'){
+    if(sv.quality==='low'||sv.quality==='high') settings.quality = sv.quality;
+    settings.calm = !!sv.calm; settings.bigText = !!sv.bigText; settings.cbMap = !!sv.cbMap;
+    if(sv.binds) Object.keys(DEFAULT_BINDS).forEach(k=>{ if(typeof sv.binds[k]==='string') settings.binds[k] = sv.binds[k]; });
+  }
+}catch(e){}
+function saveSettings(){ try{ localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); }catch(e){} }
+function qCap(n){ return settings.quality==='low' ? Math.max(6, Math.ceil(n*0.4)) : n; }
+function actionOf(code){
+  for(const a of ['f','b','l','r','u','d']) if(settings.binds[a]===code || ALT_BINDS[a].includes(code)) return a;
+  return null;
+}
+function keyLabel(code){
+  return String(code).replace(/^Key/,'').replace(/^Digit/,'').replace('ArrowUp','↑').replace('ArrowDown','↓').replace('ArrowLeft','←').replace('ArrowRight','→')
+    .replace('ShiftLeft','Shift').replace('ShiftRight','R-Shift').replace('Space','Space').replace('Control','Ctrl');
+}
+
 const renderer = new THREE.WebGLRenderer({ antialias:true, powerPreference:'high-performance' });
 renderer.setSize(window.innerWidth, window.innerHeight);
-renderer.setPixelRatio(Math.min(window.devicePixelRatio||1, 1.5));
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1, settings.quality==='low' ? 1 : 1.5));
 // PERF FIX: shadow mapping was doubling the draw-call count every frame
 // (once for the camera, once for the shadow-casting light) on top of an
 // already huge mesh count from the procedural buildings below. That
@@ -1101,13 +1220,180 @@ const fillLight = new THREE.AmbientLight(0xffffff, 0.22);
 scene.add(fillLight);
 
 /* =========================================================
+   ENVIRONMENT — day/night cycle, fog, snow, headlights, speeding complaints
+========================================================= */
+const env = { tod:0.30, dayLen:720, w:'clear', wTimer:170, fogB:0, snow:0, daylight:1, night:0, nightAnnounced:false, dawnAnnounced:true, compT:0, compCool:20 };
+const _eC = new THREE.Color(), _eC2 = new THREE.Color();
+const _NIGHT_FOG = new THREE.Color(0x0a0e1a), _FOG_COL = new THREE.Color(0xb7c0c6), _SNOW_COL = new THREE.Color(0xe2e8ec);
+let starField = null, snowPts = null, snowBase = null, headBeam = null, headGlowL = null, headGlowR = null;
+const SNOW_COUNT = 1800;
+function _sm(a,b,x){ const t = Math.max(0,Math.min(1,(x-a)/(b-a))); return t*t*(3-2*t); }
+
+function buildEnvironment(){
+  // stars
+  const n = 520, pos = new Float32Array(n*3);
+  for(let i=0;i<n;i++){
+    const th = Math.random()*Math.PI*2, ph = Math.acos(0.08+Math.random()*0.92), r = 900;
+    pos[i*3] = Math.sin(ph)*Math.cos(th)*r; pos[i*3+1] = Math.cos(ph)*r; pos[i*3+2] = Math.sin(ph)*Math.sin(th)*r;
+  }
+  const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.BufferAttribute(pos,3));
+  starField = new THREE.Points(sg, new THREE.PointsMaterial({ color:0xffffff, size:2.2, sizeAttenuation:false, transparent:true, opacity:0, fog:false, depthWrite:false }));
+  starField.frustumCulled = false; starField.renderOrder = -998; scene.add(starField);
+  // snow
+  const sp = new Float32Array(SNOW_COUNT*3); snowBase = new Float32Array(SNOW_COUNT*3);
+  for(let i=0;i<SNOW_COUNT;i++){ snowBase[i*3] = (Math.random()*2-1)*55; snowBase[i*3+1] = Math.random()*40; snowBase[i*3+2] = (Math.random()*2-1)*55; }
+  const flake = _radialTex([[0,'rgba(255,255,255,1)'],[0.5,'rgba(255,255,255,0.7)'],[1,'rgba(255,255,255,0)']]);
+  const gg = new THREE.BufferGeometry(); gg.setAttribute('position', new THREE.BufferAttribute(sp,3));
+  snowPts = new THREE.Points(gg, new THREE.PointsMaterial({ color:0xffffff, size:0.55, map:flake, transparent:true, opacity:0, depthWrite:false }));
+  snowPts.frustumCulled = false; scene.add(snowPts);
+  // headlight pool on the road
+  const c = document.createElement('canvas'); c.width = 64; c.height = 128;
+  const g = c.getContext('2d');
+  const gr = g.createLinearGradient(0,0,0,128); gr.addColorStop(0,'rgba(255,246,205,0.85)'); gr.addColorStop(0.55,'rgba(255,240,190,0.35)'); gr.addColorStop(1,'rgba(255,240,190,0)');
+  g.fillStyle = gr; g.beginPath(); g.moveTo(22,0); g.lineTo(42,0); g.lineTo(62,128); g.lineTo(2,128); g.closePath(); g.fill();
+  const bg = new THREE.PlaneGeometry(11,26); bg.rotateX(-Math.PI/2);
+  headBeam = new THREE.Mesh(bg, new THREE.MeshBasicMaterial({ map:new THREE.CanvasTexture(c), transparent:true, opacity:0, depthWrite:false, blending:THREE.AdditiveBlending, fog:false }));
+  headBeam.renderOrder = 6; headBeam.frustumCulled = false; scene.add(headBeam);
+  const gt = _radialTex([[0,'rgba(255,250,220,1)'],[1,'rgba(255,250,220,0)']]);
+  [0,1].forEach(i=>{
+    const sp2 = new THREE.Sprite(new THREE.SpriteMaterial({ map:gt, transparent:true, opacity:0, depthWrite:false, blending:THREE.AdditiveBlending }));
+    sp2.scale.set(2.4,2.4,1); sp2.renderOrder = 7; scene.add(sp2); if(i) headGlowR = sp2; else headGlowL = sp2;
+  });
+}
+
+const _WEATHER_MSG = {
+  fog:   'Dense fog is rolling in — visibility is dropping across the city.',
+  snow:  'Snow is falling — roads are slick, so take it easy on the corners.',
+  clear: 'Skies are clearing across the city.'
+};
+function setWeather(w){
+  if(env.w===w) return;
+  env.w = w; env.wTimer = w==='clear' ? 150+Math.random()*110 : 80+Math.random()*60;
+  newsTicker(_WEATHER_MSG[w]);
+}
+function updateWeather(dt){
+  const calm = !stormState.active && !zombieState.active;
+  if(!calm){ if(env.w!=='clear') setWeather('clear'); }
+  else {
+    env.wTimer -= dt;
+    if(env.wTimer<=0){
+      if(env.w!=='clear') setWeather('clear');
+      else setWeather(Math.random()<0.45 ? 'fog' : 'snow');
+    }
+  }
+  const k = Math.min(1, dt*0.35);
+  env.fogB  += ((env.w==='fog'?1:0) - env.fogB)*k;
+  env.snow  += ((env.w==='snow'?1:0) - env.snow)*k;
+  if(Math.abs(env.fogB)<0.002) env.fogB = 0;
+  if(Math.abs(env.snow)<0.002) env.snow = 0;
+}
+
+// Runs every frame AFTER applySkyBlend: layers time-of-day and weather on top of the storm/clear look.
+function applyEnvironment(){
+  const elev = Math.sin((env.tod-0.25)*Math.PI*2);
+  const dl = _sm(-0.12, 0.28, elev); env.daylight = dl; env.night = 1-dl;
+  const warm = Math.max(0, 1-Math.abs(elev)/0.32);
+  const stormy = Math.max(stormState.skyBlend, zombieState.skyBlend);
+  // weather fog
+  if(env.fogB>0){
+    scene.fog.near += (6-scene.fog.near)*env.fogB; scene.fog.far += (130-scene.fog.far)*env.fogB;
+    scene.fog.color.lerp(_FOG_COL, env.fogB*0.85);
+  }
+  if(env.snow>0){
+    scene.fog.near += (18-scene.fog.near)*env.snow; scene.fog.far += (300-scene.fog.far)*env.snow;
+    scene.fog.color.lerp(_SNOW_COL, env.snow*0.7);
+  }
+  scene.fog.color.lerp(_NIGHT_FOG, env.night*0.9);
+  // lights
+  hemi.intensity *= (0.3+0.7*dl);
+  const moonI = 0.2*(1-stormy*0.6);
+  sun.intensity = sun.intensity*dl*(0.95) + moonI*env.night + stormState.flashBoost;
+  fillLight.intensity *= (0.6+0.4*dl);
+  _eC.setHex(0xfff1d0).lerp(_eC2.setHex(0xff9a55), warm*0.85).lerp(_eC2.setHex(0x9db4ff), env.night);
+  sun.color.copy(_eC);
+  fillLight.color.setHex(0xffffff).lerp(_eC2.setHex(0x8fa4e8), env.night*0.8);
+  const ang = (env.tod-0.25)*Math.PI*2, flip = elev>=0 ? 1 : -1;
+  sun.position.set(Math.cos(ang)*flip*240, Math.max(0.3,Math.abs(elev))*260, 130);
+  // sky dome, glow, stars
+  if(skyDome){
+    _eC.setRGB(1,1,1).lerp(_eC2.setHex(0xffb98a), warm*0.55).lerp(_eC2.setHex(0x0a1024), env.night*0.93).lerp(_eC2.setHex(0x4b5258), stormy*0.85);
+    skyDome.material.color.copy(_eC);
+  }
+  if(skyGlow){
+    skyGlowDir.copy(sun.position).normalize().multiplyScalar(950);
+    skyGlow.material.color.setHex(0xfff2d0).lerp(_eC2.setHex(0xcfdcff), env.night);
+    skyGlow.material.opacity = (1-stormy)*(1-env.fogB*0.8)*(env.night>0.5 ? 0.45 : 1);
+    const sc = env.night>0.5 ? 120 : 280; skyGlow.scale.set(sc,sc,1);
+  }
+  if(starField){
+    starField.material.opacity = Math.max(0, env.night*1.1-0.1)*(1-stormy)*(1-env.fogB)*(1-env.snow*0.7);
+    if(camera) starField.position.copy(camera.position);
+  }
+  // announce dusk / dawn once
+  if(env.night>0.6 && !env.nightAnnounced){ env.nightAnnounced = true; env.dawnAnnounced = false; newsTicker('Night has fallen — headlights on, drive carefully.'); }
+  if(env.night<0.25 && !env.dawnAnnounced){ env.dawnAnnounced = true; env.nightAnnounced = false; newsTicker('Sunrise over the city — a new day of deliveries begins.'); }
+  // ground whitens in snow
+  groundMat.emissive.setRGB(0.52,0.55,0.58).multiplyScalar(env.snow*(0.35+0.65*dl));
+}
+
+function updateEnvironment(dt){
+  env.tod = (env.tod + dt/env.dayLen) % 1;
+  updateWeather(dt);
+  applyEnvironment();
+  // snow particles follow the player
+  if(snowPts){
+    snowPts.material.opacity = Math.min(0.9, env.snow*1.2);
+    if(env.snow>0.01){
+      const arr = snowPts.geometry.attributes.position.array, n = settings.quality==='low' ? 800 : SNOW_COUNT;
+      snowPts.geometry.setDrawRange(0, n);
+      const t = performance.now()*0.001;
+      for(let i=0;i<n;i++){
+        let y = snowBase[i*3+1] - (2.6+(i%5)*0.55)*dt;
+        if(y<0){ y += 40; snowBase[i*3] = (Math.random()*2-1)*55; snowBase[i*3+2] = (Math.random()*2-1)*55; }
+        snowBase[i*3+1] = y;
+        arr[i*3] = snowBase[i*3] + Math.sin(t*0.9+i)*0.8; arr[i*3+1] = y; arr[i*3+2] = snowBase[i*3+2] + Math.cos(t*0.7+i*1.3)*0.6;
+      }
+      snowPts.geometry.attributes.position.needsUpdate = true;
+      snowPts.position.set(player.x, terrainHeightAt(player.x,player.z), player.z);
+    }
+  }
+  // headlights
+  const need = Math.max(env.night, env.fogB*0.7, env.snow*0.45, Math.max(stormState.skyBlend, zombieState.skyBlend)*0.8);
+  const show = need>0.12 && !foot.on && !(isAirNow() && player.alt>8);
+  if(headBeam){
+    const o = show ? Math.min(1,need*1.25)*0.62 : 0;
+    headBeam.material.opacity = o; headBeam.visible = o>0.01;
+    headGlowL.material.opacity = headGlowR.material.opacity = o*1.3; headGlowL.visible = headGlowR.visible = o>0.01;
+    if(headBeam.visible){
+      const fx = Math.sin(player.angle), fz = Math.cos(player.angle), gy = terrainHeightAt(player.x,player.z);
+      headBeam.position.set(player.x+fx*15, gy+0.22, player.z+fz*15); headBeam.rotation.y = player.angle;
+      const lx = Math.cos(player.angle)*0.62, lz = -Math.sin(player.angle)*0.62;
+      headGlowL.position.set(player.x+fx*1.9+lx, gy+0.85, player.z+fz*1.9+lz);
+      headGlowR.position.set(player.x+fx*1.9-lx, gy+0.85, player.z+fz*1.9-lz);
+    }
+  }
+  // consequences: speeding through a residential area gets you reported
+  env.compCool -= dt;
+  const resid = (()=>{ const d = districtOf(Math.round(player.x/BLOCK)); return d==='suburbs' || d==='oldtown'; })();
+  const spd = Math.abs(player.speed), lim = Math.max(16, baseStats().maxSpeed*0.72);
+  if(resid && !foot.on && !isAirNow() && spd>lim && state.deliveries>=2) env.compT += dt; else env.compT = Math.max(0, env.compT-dt*0.7);
+  if(env.compT>3.2 && env.compCool<=0){
+    env.compT = 0; env.compCool = 45;
+    ensureStats(); pushRating(2); saveStats();
+    toast('📞 A resident reported a speeding delivery driver! Your rating took a hit.', 'bad');
+    newsTicker('Residents are complaining about a speeding pizza driver — police have been notified.');
+    tryGoWanted(420);
+  }
+}
+
+/* =========================================================
    STORM — darkens the sky, dims the lights, and (elsewhere) adds wind
    and road debris. Blended via a single 0..1 factor that eases in when
    a storm starts and back out when it ends, rather than snapping, so it
    reads as weather rolling in rather than a light switch.
 ========================================================= */
 const CLEAR_SKY = { fogColor:0xcfe3ee, fogNear:200, fogFar:1100, hemi:0.85, sun:1.7, fill:0.22, exposure:1.15 };
-const STORM_SKY = { fogColor:0x3a4048, fogNear:70,  fogFar:520,  hemi:0.26, sun:0.32, fill:0.12, exposure:0.72 };
+const STORM_SKY = { fogColor:0x2c3238, fogNear:30,  fogFar:300,  hemi:0.18, sun:0.2, fill:0.09, exposure:0.58 };
 const APOCALYPSE_SKY = { fogColor:0x3d4a34, fogNear:60, fogFar:420, hemi:0.22, sun:0.38, fill:0.10, exposure:0.68 };
 [CLEAR_SKY, STORM_SKY, APOCALYPSE_SKY].forEach(p=>{ p._color = new THREE.Color(p.fogColor); });
 function applySkyBlend(t, target){
@@ -1123,60 +1409,101 @@ function applySkyBlend(t, target){
 }
 
 const stormState = {
-  active:false, timer:0, duration:75,
+  active:false, timer:0, duration:90,
   cooldownTimer:0, cooldownDuration:45,
   skyBlend:0,           // eased 0..1, drives applySkyBlend and rain opacity
-  windPhase:0, windStrength:3.2,
-  nextFlashIn:5
+  windPhase:0, windStrength:4.8,
+  nextFlashIn:3, nextCollapseIn:9, collapses:0, flashBoost:0
 };
 
-// Rain — a single THREE.Points cloud kept centered on the player, so a
-// modest particle count (one draw call) reads as rain everywhere the
-// player goes rather than needing a city-spanning particle field.
-const RAIN_COUNT = 1100;
-let rainPoints = null;
+// Rain — heavy sheets: thousands of slanted streaks kept centred on the player (one draw call),
+// plus a full-screen CSS layer of fast streaks so it reads as a wall of water.
+const RAIN_COUNT = 4200;
+let rainPoints = null, rainBase = null, rainN = RAIN_COUNT;
 function buildRain(){
   const geo = new THREE.BufferGeometry();
-  const positions = new Float32Array(RAIN_COUNT*3);
+  geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(RAIN_COUNT*6),3));
+  rainBase = new Float32Array(RAIN_COUNT*3);
   for(let i=0;i<RAIN_COUNT;i++){
-    positions[i*3+0] = (Math.random()*2-1)*55;
-    positions[i*3+1] = Math.random()*40;
-    positions[i*3+2] = (Math.random()*2-1)*55;
+    rainBase[i*3] = (Math.random()*2-1)*60; rainBase[i*3+1] = Math.random()*45; rainBase[i*3+2] = (Math.random()*2-1)*60;
   }
-  geo.setAttribute('position', new THREE.BufferAttribute(positions,3));
-  const mat = new THREE.PointsMaterial({ color:0xaac8e0, size:0.3, transparent:true, opacity:0, depthWrite:false });
-  rainPoints = new THREE.Points(geo, mat);
+  const mat = new THREE.LineBasicMaterial({ color:0xb4cfe6, transparent:true, opacity:0, depthWrite:false });
+  rainPoints = new THREE.LineSegments(geo, mat);
   rainPoints.frustumCulled = false;
+  geo.setDrawRange(0, rainN*2);
   scene.add(rainPoints);
+  try{
+    const c = document.createElement('canvas'); c.width = c.height = 256;
+    const g = c.getContext('2d'); g.lineCap = 'round';
+    for(let i=0;i<70;i++){
+      const x = Math.random()*256, y = Math.random()*256, len = 40+Math.random()*70;
+      g.strokeStyle = 'rgba(200,220,240,'+(0.18+Math.random()*0.35).toFixed(2)+')'; g.lineWidth = 1+Math.random()*1.4;
+      [-256,0,256].forEach(ox=>[-256,0,256].forEach(oy=>{ g.beginPath(); g.moveTo(x+ox,y+oy); g.lineTo(x+ox-len*0.12,y+oy+len); g.stroke(); }));
+    }
+    const el = document.getElementById('rain-sheet');
+    if(el) el.style.backgroundImage = 'url('+c.toDataURL()+')';
+  }catch(e){}
 }
+const lightningBolts = [];
 function updateRain(dt){
-  if(!rainPoints) return;
-  rainPoints.material.opacity = stormState.skyBlend*0.5;
-  if(stormState.skyBlend<=0) return;
-  const pos = rainPoints.geometry.attributes.position;
-  const arr = pos.array, drop = 42*dt;
-  for(let i=1;i<arr.length;i+=3){
-    let y = arr[i] - drop;
-    if(y<0) y = 40;
-    arr[i] = y;
+  const sheet = document.getElementById('rain-sheet');
+  if(sheet) sheet.style.opacity = String(Math.min(0.85, stormState.skyBlend*0.8));
+  for(let i=lightningBolts.length-1;i>=0;i--){
+    const lb = lightningBolts[i]; lb.t += dt;
+    lb.mesh.material.opacity = Math.max(0, 1-lb.t/lb.life) * (Math.random()<0.4 ? 0.5 : 1);
+    if(lb.t>=lb.life){ scene.remove(lb.mesh); lb.mesh.geometry.dispose(); lb.mesh.material.dispose(); lightningBolts.splice(i,1); }
   }
-  pos.needsUpdate = true;
+  if(!rainPoints) return;
+  rainPoints.material.opacity = stormState.skyBlend*0.55;
+  if(stormState.skyBlend<=0.01) return;
+  const arr = rainPoints.geometry.attributes.position.array, drop = 75*dt;
+  const wx = Math.sin(stormState.windPhase)*0.35+0.18, wz = Math.cos(stormState.windPhase*0.8)*0.2, L = 2.1;
+  for(let i=0;i<rainN;i++){
+    let y = rainBase[i*3+1] - drop;
+    if(y<0){ y += 45; rainBase[i*3] = (Math.random()*2-1)*60; rainBase[i*3+2] = (Math.random()*2-1)*60; }
+    rainBase[i*3+1] = y;
+    const x = rainBase[i*3], z = rainBase[i*3+2], o = i*6;
+    arr[o] = x; arr[o+1] = y; arr[o+2] = z;
+    arr[o+3] = x - wx*L; arr[o+4] = y + L; arr[o+5] = z - wz*L;
+  }
+  rainPoints.geometry.attributes.position.needsUpdate = true;
   rainPoints.position.set(player.x, 0, player.z);
 }
 
+function spawnLightningBolt(){
+  const ang = Math.random()*Math.PI*2, d = 60+Math.random()*200;
+  const bx = player.x+Math.cos(ang)*d, bz = player.z+Math.sin(ang)*d;
+  const pts = []; let x = bx+(Math.random()*2-1)*30, z = bz+(Math.random()*2-1)*30, y = 190;
+  const N = 14, gy = terrainHeightAt(bx,bz);
+  for(let i=0;i<N;i++){
+    const nx = bx+(x-bx)*(1-(i+1)/N)+(Math.random()*2-1)*7, nz = bz+(z-bz)*(1-(i+1)/N)+(Math.random()*2-1)*7, ny = gy+(190-gy)*(1-(i+1)/N);
+    pts.push(x,y,z, nx,ny,nz);
+    if(Math.random()<0.3){ pts.push(nx,ny,nz, nx+(Math.random()*2-1)*25, ny-18-Math.random()*20, nz+(Math.random()*2-1)*25); }
+    x = nx; y = ny; z = nz;
+  }
+  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(pts),3));
+  const mesh = new THREE.LineSegments(geo, new THREE.LineBasicMaterial({color:0xeaf2ff, transparent:true, opacity:1, fog:false, depthWrite:false}));
+  mesh.frustumCulled = false; scene.add(mesh);
+  lightningBolts.push({ mesh, t:0, life:0.28 });
+  return d;
+}
 function triggerLightning(){
   const el = document.getElementById('lightning-flash');
-  el.style.transition = 'none';
-  el.style.opacity = String(0.75*stormState.skyBlend);
-  const boostedSun = sun.intensity;
-  sun.intensity = boostedSun + 1.4*stormState.skyBlend;
-  requestAnimationFrame(()=>{
-    el.style.transition = 'opacity 0.4s ease-out';
-    el.style.opacity = '0';
-  });
-  setTimeout(()=>{ sun.intensity = boostedSun; }, 90);
-  SFX.lightning();
-  tryIgniteFire();
+  const flash = (a, ms)=>{
+    el.style.transition = 'none';
+    el.style.opacity = String(a*stormState.skyBlend);
+    stormState.flashBoost = (settings.calm ? 0.3 : 1.6)*stormState.skyBlend;
+    requestAnimationFrame(()=>{ el.style.transition = 'opacity 0.4s ease-out'; el.style.opacity = '0'; });
+    setTimeout(()=>{ stormState.flashBoost = 0; }, ms);
+  };
+  if(settings.calm){ flash(0.18, 60); }
+  else {
+    flash(0.85, 90);
+    if(Math.random()<0.55) setTimeout(()=>flash(0.6,70), 150);
+  }
+  const d = spawnLightningBolt();
+  setTimeout(()=>SFX.lightning(Math.max(0.25, 1-d/280)), Math.min(1500, d*4));
+  if(Math.random()<0.55) tryIgniteFire();
 }
 
 // Rubble piles — "building parts in the street." Chunky, irregular,
@@ -1207,7 +1534,7 @@ const stormDebris = []; // {x,z,r,dmg,mesh} — collides like a heavy obstacle
 function spawnStormDebris(){
   clearStormDebris();
   const unlockedCount = Object.values(state.unlocked).filter(Boolean).length;
-  const count = 10 + unlockedCount*3;
+  const count = 14 + unlockedCount*4;
   let placed = 0, attempts = 0;
   while(placed<count && attempts<count*6){
     attempts++;
@@ -1323,15 +1650,393 @@ function updateRepairCrews(dt){
   }
 }
 
+/* =========================================================
+   STORM COLLAPSE — a violent storm can bring buildings down. A red zone and rumbling warn you first;
+   the building then topples across the street and crumbles into a rubble heap that spills over the
+   road. Anyone inside the zone when it lands loses ALL their health. Streets stay blocked (and route
+   planning goes around them) and the ruin stays after the storm, until construction crews arrive,
+   clear the road and rebuild the building.
+========================================================= */
+const ruinBlocks = [];              // persistent rubble circles across streets: {x,z,r,dmg,b}
+const collapses = [];               // buildings that are shaking / falling right now
+const ruins = [];                   // fallen buildings waiting for, or going through, a rebuild
+const _partsByPos = new Map();      // a building's scene objects, recorded by addBuildingMesh
+function _pk(x,z){ return Math.round(x*10)+','+Math.round(z*10); }
+
+const _cM1 = new THREE.Matrix4(), _cM2 = new THREE.Matrix4(), _cRot = new THREE.Matrix4(), _cOut = new THREE.Matrix4();
+function setPartMatrix(c, M){            // M is applied on top of each part's original matrix
+  for(let i=0;i<c.parts.length;i++){
+    const p = c.parts[i];
+    p.matrix.copy(M).multiply(c.origM[i]);
+    p.matrixWorldNeedsUpdate = true;
+  }
+}
+function restoreParts(c){
+  for(let i=0;i<c.parts.length;i++){ c.parts[i].matrix.copy(c.origM[i]); c.parts[i].matrixWorldNeedsUpdate = true; }
+}
+
+// ---- dust ----
+let _dustTex = null;
+const dustPuffs = [];
+function spawnDust(x,y,z,n,spread,big){
+  if(!_dustTex){
+    const c = document.createElement('canvas'); c.width = c.height = 64;
+    const g = c.getContext('2d'), gr = g.createRadialGradient(32,32,2,32,32,30);
+    gr.addColorStop(0,'rgba(200,192,178,0.9)'); gr.addColorStop(1,'rgba(200,192,178,0)');
+    g.fillStyle = gr; g.fillRect(0,0,64,64);
+    _dustTex = new THREE.CanvasTexture(c);
+  }
+  for(let i=0;i<n;i++){
+    if(dustPuffs.length > qCap(90)) break;
+    const m = new THREE.SpriteMaterial({map:_dustTex, transparent:true, opacity:0.7, depthWrite:false});
+    const s = new THREE.Sprite(m);
+    const s0 = (big?5:2.5)+Math.random()*(big?6:3);
+    s.scale.set(s0,s0,1);
+    s.position.set(x+(Math.random()*2-1)*spread, y+Math.random()*2, z+(Math.random()*2-1)*spread);
+    scene.add(s);
+    dustPuffs.push({ s, m, vx:(Math.random()*2-1)*2.5, vy:1+Math.random()*2.5, vz:(Math.random()*2-1)*2.5, t:0, life:2.2+Math.random()*1.8, s0 });
+  }
+}
+function updateDust(dt){
+  for(let i=dustPuffs.length-1;i>=0;i--){
+    const d = dustPuffs[i]; d.t += dt;
+    const k = d.t/d.life;
+    d.s.position.x += d.vx*dt; d.s.position.y += d.vy*dt*(1-k); d.s.position.z += d.vz*dt;
+    const sc = d.s0*(1+k*1.6); d.s.scale.set(sc,sc,1);
+    d.m.opacity = 0.7*(1-k);
+    if(k>=1){ scene.remove(d.s); d.m.dispose(); dustPuffs.splice(i,1); }
+  }
+}
+
+// ---- choosing what falls ----
+function collapseDirection(b){
+  const ox = b.x-b.ix*BLOCK, oz = b.z-b.iz*BLOCK;
+  const sides = [
+    { dx: 1, dz: 0, gap:BLOCK_HALF-(ox+b.hx), rc:(b.ix+0.5)*BLOCK, axis:'x' },
+    { dx:-1, dz: 0, gap:BLOCK_HALF+ox-b.hx,   rc:(b.ix-0.5)*BLOCK, axis:'x' },
+    { dx: 0, dz: 1, gap:BLOCK_HALF-(oz+b.hz), rc:(b.iz+0.5)*BLOCK, axis:'z' },
+    { dx: 0, dz:-1, gap:BLOCK_HALF+oz-b.hz,   rc:(b.iz-0.5)*BLOCK, axis:'z' }
+  ].filter(s=>(s.axis==='x' ? lineXsGlobal : lineZsGlobal).some(v=>Math.abs(v-s.rc)<0.5));
+  if(!sides.length) return null;
+  sides.sort((a,c)=>a.gap-c.gap);
+  const s = sides[0]; s.gap = Math.max(0, s.gap);
+  return s;
+}
+function pickCollapseCandidate(){
+  const orderDests = new Set(state.orders.map(o=>o.dest));
+  const specials = buildings.filter(b=>b.isShop||b.isFirehouse||b.isHospital||b.isPoliceStation||b.isBank);
+  const pool = buildings.filter(b=>{
+    if(b.isShop||b.isFirehouse||b.isHospital||b.isPoliceStation||b.isBank||b.isStore||b.isConstructionSite) return false;
+    if(b.underRepair || b.ruined || b.collapsing || orderDests.has(b)) return false;
+    if(activeFires.some(f=>f.building===b)) return false;
+    if(b.dist!=='downtown' && !state.unlocked[b.dist]) return false;
+    if(!_partsByPos.get(_pk(b.x,b.z))) return false;
+    if(Math.hypot(b.x,b.z) < 120) return false;                    // never walls in the shop's driveway
+    if(specials.some(s=>Math.hypot(b.x-s.x,b.z-s.z) < 95)) return false;   // keep the emergency services' streets open
+    return true;
+  });
+  const near = pool.filter(b=>{ const d = Math.hypot(b.x-player.x,b.z-player.z); return d>35 && d<240; });
+  const list = near.length ? near : pool;
+  for(let tries=0; tries<25 && list.length; tries++){
+    const b = list[Math.floor(Math.random()*list.length)];
+    const dir = collapseDirection(b);
+    if(dir) return { b, dir };
+  }
+  return null;
+}
+
+function startCollapse(b, dir){
+  const parts = _partsByPos.get(_pk(b.x,b.z));
+  if(!parts || !parts.length) return false;
+  parts.forEach(p=>{ p.matrixAutoUpdate = false; });
+  const origM = parts.map(p=>p.matrix.clone());
+  const gy = terrainHeightAt(b.x,b.z);
+  const reach = Math.min(b.height, dir.gap + ROAD_W);
+  newsTicker('A building is failing — emergency crews are asking everyone to stay clear.');
+  const c = { b, dir, parts, origM, gy, t:0, ft:0, phase:'warn', warn:4.8, fall:1.9, reach, origHeight:b.height, zone:null, creakT:0 };
+  if(dir.dx!==0) c.rect = { x:b.x+dir.dx*(b.hx+reach/2), z:b.z, hx:reach/2, hz:b.hz+1 };
+  else           c.rect = { x:b.x, z:b.z+dir.dz*(b.hz+reach/2), hx:b.hx+1, hz:reach/2 };
+  const zoneGeo = new THREE.PlaneGeometry(c.rect.hx*2, c.rect.hz*2); zoneGeo.rotateX(-Math.PI/2);
+  c.zone = new THREE.Mesh(zoneGeo, new THREE.MeshBasicMaterial({color:0xff2a1a, transparent:true, opacity:0.25, depthWrite:false}));
+  c.zone.position.set(c.rect.x, gy+0.45, c.rect.z);
+  c.zone.renderOrder = 5;
+  scene.add(c.zone);
+  b.collapsing = true; b.underRepair = true; b.origHeight = b.height;
+  collapses.push(c);
+  SFX.creak(1);
+  toast('⚠️ A building is about to collapse — get out of the red zone!', 'bad');
+  return true;
+}
+
+function playerInRect(r, margin){
+  return Math.abs(player.x-r.x) < r.hx+margin && Math.abs(player.z-r.z) < r.hz+margin;
+}
+function playerFlyingAbove(h){
+  const alt = dive.on ? (dive.h||0) : (isAirNow() ? (player.alt||0) : 0);
+  return alt > h*0.75;
+}
+function crushPlayer(b){
+  if(state.paused) return;
+  SFX.collapse(1);
+  toast('🏢 Crushed by a collapsing building!', 'bad');
+  if(foot.on){ breakdown('died'); return; }
+  state.damage = 0; updateDamageUI();     // all of it, whatever the armour or upgrades
+  breakdown();
+}
+
+function makeRubble(c){
+  const b = c.b, dir = c.dir, gy = c.gy;
+  const geo = new THREE.DodecahedronGeometry(1,0);
+  const mat = new THREE.MeshStandardMaterial({color:0xffffff, roughness:0.95, flatShading:true});
+  const pal = [0x8f8a80,0x716d64,0xa39d8f,0x5f5b53,0x9b8f7c,0x6e6a62,0xb4aa98].map(h=>new THREE.Color(h));
+  const dummy = new THREE.Object3D();
+  const put = (im,i,x,y,z,sx,sy,sz)=>{
+    dummy.position.set(x,y,z); dummy.rotation.set(Math.random()*6,Math.random()*6,Math.random()*6); dummy.scale.set(sx,sy,sz);
+    dummy.updateMatrix(); im.setMatrixAt(i,dummy.matrix);
+    if(im.setColorAt) im.setColorAt(i, pal[Math.floor(Math.random()*pal.length)]);
+  };
+  // the heap on the lot where the building stood
+  const hGain = Math.min(8, 2.4+c.origHeight*0.07);
+  const nHeap = Math.max(45, Math.min(150, Math.round(b.hx*b.hz/5)));
+  const heap = new THREE.InstancedMesh(geo, mat, nHeap);
+  for(let i=0;i<nHeap;i++){
+    const u = Math.random()*2-1, v = Math.random()*2-1;
+    const k = 1-Math.max(Math.abs(u),Math.abs(v))*0.85;
+    const s = 1.2+Math.random()*2.3;
+    put(heap,i, b.x+u*b.hx*0.96, gy+s*0.3+k*hGain*Math.random(), b.z+v*b.hz*0.96, s, s*(0.5+Math.random()*0.4), s);
+  }
+  if(heap.instanceColor) heap.instanceColor.needsUpdate = true;
+  heap.instanceMatrix.needsUpdate = true; heap.frustumCulled = false;
+  scene.add(heap);
+  // the spill across the sidewalk and street
+  const span = (dir.dx!==0 ? b.hz : b.hx);
+  const nStreet = Math.max(34, Math.min(120, Math.round(span*2*ROAD_W/13)));
+  const street = new THREE.InstancedMesh(geo, mat, nStreet);
+  for(let i=0;i<nStreet;i++){
+    const along = (dir.dx!==0 ? b.hx : b.hz) + dir.gap*0.25 + Math.random()*(dir.gap*0.75+ROAD_W);
+    const side = (Math.random()*2-1)*span;
+    const fall = 1-Math.min(1,(along-(dir.dx!==0?b.hx:b.hz))/(dir.gap+ROAD_W));
+    const s = 0.9+Math.random()*1.7;
+    const x = dir.dx!==0 ? b.x+dir.dx*along : b.x+side, z = dir.dx!==0 ? b.z+side : b.z+dir.dz*along;
+    put(street,i, x, gy+s*0.3+fall*Math.random()*2.4, z, s, s*(0.5+Math.random()*0.4), s);
+  }
+  if(street.instanceColor) street.instanceColor.needsUpdate = true;
+  street.instanceMatrix.needsUpdate = true; street.frustumCulled = false;
+  scene.add(street);
+  // solid blocks across the whole width of the road, so nothing drives through (and routes avoid it)
+  const blocks = [];
+  const rcx = dir.dx!==0 ? (b.ix+dir.dx*0.5)*BLOCK : null, rcz = dir.dz!==0 ? (b.iz+dir.dz*0.5)*BLOCK : null;
+  const n = Math.max(1, Math.floor(span*2/5.2));
+  for(let i=0;i<n;i++){
+    const along = -span + (i+0.5)*(span*2/n);
+    [-5.6,0,5.6].forEach(off=>{
+      const bl = dir.dx!==0 ? { x:rcx+off, z:b.z+along, r:3.5, dmg:10, b }
+                            : { x:b.x+along, z:rcz+off, r:3.5, dmg:10, b };
+      ruinBlocks.push(bl); blocks.push(bl);
+    });
+  }
+  return { heap, street, blocks, hGain };
+}
+
+function impactCollapse(c){
+  const b = c.b;
+  c.parts.forEach(p=>scene.remove(p));
+  restoreParts(c);
+  if(c.zone){ scene.remove(c.zone); c.zone.geometry.dispose(); }
+  const r = makeRubble(c);
+  b.collapsing = false; b.ruined = true; b.height = 3.2;
+  if(!c.silent){
+    spawnDust(b.x, c.gy+1, b.z, 22, Math.max(b.hx,b.hz)*0.8, true);
+    spawnDust(c.rect.x, c.gy+1, c.rect.z, 16, Math.max(c.rect.hx,c.rect.hz)*0.7, true);
+    const d = Math.hypot(b.x-player.x, b.z-player.z);
+    if(d<260) SFX.collapse(Math.max(0.2, 1-d/260));
+  }
+  ruins.push({ b, parts:c.parts, origM:c.origM, gy:c.gy, heap:r.heap, street:r.street, blocks:r.blocks, hGain:r.hGain, origHeight:c.origHeight,
+               t:0, delay:6+Math.random()*7, rig:null, cleared:false, rising:false, dir:c.dir,
+               dur:Math.max(50, Math.min(120, 40+c.origHeight*0.9)) });
+  if(!c.silent) saveProgress();
+}
+
+// a saved ruin comes back as rubble (crews turn up a little while after the game loads)
+function restoreRuin(b){
+  if(b.ruined || b.collapsing || b.underRepair) return;
+  const parts = _partsByPos.get(_pk(b.x,b.z)); if(!parts || !parts.length) return;
+  const dir = collapseDirection(b); if(!dir) return;
+  parts.forEach(p=>{ if(p.matrixAutoUpdate) p.updateMatrix(); p.matrixAutoUpdate = false; });
+  const origM = parts.map(p=>p.matrix.clone());
+  const reach = Math.min(b.height, dir.gap + ROAD_W);
+  const c = { b, dir, parts, origM, gy:terrainHeightAt(b.x,b.z), origHeight:b.height, silent:true, zone:null, reach };
+  c.rect = dir.dx!==0 ? { x:b.x+dir.dx*(b.hx+reach/2), z:b.z, hx:reach/2, hz:b.hz+1 } : { x:b.x, z:b.z+dir.dz*(b.hz+reach/2), hx:b.hx+1, hz:reach/2 };
+  b.underRepair = true; b.origHeight = b.height;
+  impactCollapse(c);
+  const r = ruins[ruins.length-1]; if(r) r.delay = 35+Math.random()*30;
+}
+function applySavedWorld(sv){
+  try{
+    if(sv.cd){
+      stormState.cooldownTimer = Math.max(0, +sv.cd.storm||0);
+      zombieState.cooldownTimer = Math.max(0, +sv.cd.zombie||0);
+      gridlock.cooldown = Math.max(0, +sv.cd.gridlock||0);
+    }
+    if(Array.isArray(sv.ruins)) sv.ruins.forEach(r=>{
+      const b = buildings.find(q=>Math.abs(q.x-r.x)<1 && Math.abs(q.z-r.z)<1);
+      if(b) restoreRuin(b);
+    });
+  }catch(e){}
+}
+function updateCollapses(dt){
+  updateDust(dt);
+  for(let i=collapses.length-1;i>=0;i--){
+    const c = collapses[i], b = c.b;
+    c.t += dt;
+    if(c.phase==='warn'){
+      const k = Math.min(1, c.t/c.warn), amp = 0.06+0.5*k*k;
+      _cOut.makeTranslation(Math.sin(c.t*41)*amp, 0, Math.cos(c.t*33)*amp);
+      setPartMatrix(c, _cOut);
+      c.zone.material.opacity = 0.18+0.2*(0.5+0.5*Math.sin(c.t*9));
+      c.creakT -= dt;
+      if(c.creakT<=0){ c.creakT = 0.9+Math.random()*0.5; const d = Math.hypot(b.x-player.x,b.z-player.z); if(d<300) SFX.creak(Math.max(0.2,1-d/300)); }
+      if(Math.random()<dt*7) spawnDust(b.x+(Math.random()*2-1)*b.hx, c.gy+Math.random()*Math.min(10,c.origHeight*0.4), b.z+(Math.random()*2-1)*b.hz, 1, 1, false);
+      if(c.t>=c.warn){ c.phase = 'fall'; c.ft = 0; }
+    } else {
+      c.ft += dt;
+      const k = Math.min(1, c.ft/c.fall), ang = Math.PI/2*0.93*Math.pow(k,2.1);
+      const px = b.x+c.dir.dx*b.hx, pz = b.z+c.dir.dz*b.hz;
+      if(c.dir.dx!==0) _cRot.makeRotationZ(-c.dir.dx*ang); else _cRot.makeRotationX(c.dir.dz*ang);
+      _cM1.makeTranslation(px,c.gy,pz); _cM2.makeTranslation(-px,-c.gy,-pz);
+      _cOut.copy(_cM1).multiply(_cRot).multiply(_cM2);
+      setPartMatrix(c, _cOut);
+      c.zone.material.opacity = 0.35;
+      if(k>0.12 && !state.paused && playerInRect(c.rect, 0.6) && !playerFlyingAbove(c.origHeight)){ crushPlayer(b); }
+      if(k>=1){
+        if(!state.paused && playerInRect(c.rect, 1.2) && !playerFlyingAbove(c.origHeight)) crushPlayer(b);
+        impactCollapse(c);
+        collapses.splice(i,1);
+      }
+    }
+  }
+}
+
+// ---- the storm decides when something comes down ----
+function updateStormCollapse(dt){
+  stormState.nextCollapseIn -= dt;
+  if(stormState.nextCollapseIn>0) return;
+  stormState.nextCollapseIn = 11+Math.random()*10;
+  if(stormState.skyBlend<0.6 || collapses.length>=2 || stormState.collapses>=5) return;
+  const pick = pickCollapseCandidate();
+  if(pick && startCollapse(pick.b, pick.dir)) stormState.collapses++;
+}
+
+// ---- rebuilding, once the storm has passed ----
+function spawnRebuildRig(r){
+  const b = r.b, dir = r.dir, rig = { groups:[], workers:[], exc:null };
+  const spots = [
+    [b.x+dir.dx*(b.hx+dir.gap+3), b.z+dir.dz*(b.hz+dir.gap+3)],
+    [b.x-dir.dz*(b.hx+2), b.z+dir.dx*(b.hz+2)],
+    [b.x+dir.dz*(b.hx+2), b.z-dir.dx*(b.hz+2)]
+  ];
+  spots.forEach(([sx,sz])=>{
+    const w = buildRepairCrewMesh();
+    w.group.position.set(sx, terrainHeightAt(sx,sz), sz);
+    w.group.rotation.y = Math.atan2(b.x-sx, b.z-sz);
+    scene.add(w.group); rig.groups.push(w.group); rig.workers.push(w.worker);
+  });
+  const ex = buildExcavatorMesh();
+  const ex_x = b.x+dir.dx*(b.hx+dir.gap+0.5)+ (dir.dz!==0 ? 6 : 0), ex_z = b.z+dir.dz*(b.hz+dir.gap+0.5)+ (dir.dx!==0 ? 6 : 0);
+  ex.mesh.position.set(ex_x, terrainHeightAt(ex_x,ex_z), ex_z);
+  ex.mesh.rotation.y = Math.atan2(dir.dx, dir.dz);
+  scene.add(ex.mesh); rig.groups.push(ex.mesh); rig.exc = ex;
+  return rig;
+}
+function updateRuins(dt){
+  if(stormState.active) return;            // crews wait for the storm to pass
+  for(let i=ruins.length-1;i>=0;i--){
+    const r = ruins[i], b = r.b;
+    r.t += dt;
+    if(r.t < r.delay) continue;
+    const j = r.t - r.delay;
+    if(!r.rig){
+      r.rig = spawnRebuildRig(r);
+      if(Math.hypot(b.x-player.x,b.z-player.z) < 300) toast('🏗️ Construction crews have arrived to clear and rebuild a collapsed building.', null);
+    }
+    r.rig.workers.forEach((w,k)=>{ w.position.y = Math.abs(Math.sin(r.t*4.5+k))*0.07; });
+    if(r.rig.exc){ r.rig.exc.arm.rotation.x = -0.35+Math.sin(r.t*1.6)*0.35; r.rig.exc.bucket.rotation.x = Math.sin(r.t*2.4)*0.5; }
+    if(!r.cleared && j>=14){                // the road reopens first
+      r.cleared = true;
+      scene.remove(r.street);
+      r.blocks.forEach(bl=>{ const k = ruinBlocks.indexOf(bl); if(k!==-1) ruinBlocks.splice(k,1); });
+      if(Math.hypot(b.x-player.x,b.z-player.z) < 300) toast('🛠️ The road has been cleared.', 'good');
+    }
+    const s = Math.max(0, Math.min(1, (j-8)/r.dur));
+    if(s>0){
+      if(!r.rising){ r.rising = true; r.parts.forEach(p=>scene.add(p)); }
+      const e = 0.03+0.97*(1-Math.pow(1-s,2));
+      _cM1.makeTranslation(0,r.gy,0); _cM2.makeTranslation(0,-r.gy,0); _cRot.makeScale(1,e,1);
+      _cOut.copy(_cM1).multiply(_cRot).multiply(_cM2);
+      setPartMatrix(r, _cOut);
+      b.height = Math.max(3.2, r.origHeight*e);
+      r.heap.position.y = -r.hGain*1.3*s; r.heap.visible = s<0.9;
+    }
+    if(s>=1){
+      restoreParts(r);
+      scene.remove(r.heap);
+      if(!r.cleared){ scene.remove(r.street); r.blocks.forEach(bl=>{ const k = ruinBlocks.indexOf(bl); if(k!==-1) ruinBlocks.splice(k,1); }); }
+      r.rig.groups.forEach(g=>scene.remove(g));
+      b.ruined = false; b.underRepair = false; b.height = r.origHeight;
+      ruins.splice(i,1);
+      saveProgress();
+      if(Math.hypot(b.x-player.x,b.z-player.z) < 300) toast('🏗️ A collapsed building has been rebuilt.', 'good');
+    }
+  }
+}
+
+// traffic waits in front of rubble instead of driving through it
+function rubbleCap(c){
+  if(!ruinBlocks.length) return Infinity;
+  const half = c.axis==='x' ? c.hx : c.hz;
+  let cap = Infinity;
+  for(let i=0;i<ruinBlocks.length;i++){
+    const bl = ruinBlocks[i];
+    const lat = c.axis==='x' ? Math.abs(bl.z-c.cross) : Math.abs(bl.x-c.cross);
+    if(lat > bl.r+1.6) continue;
+    const along = c.axis==='x' ? (bl.x-c.pos)*c.dir : (bl.z-c.pos)*c.dir;
+    if(along < -bl.r || along > 45) continue;
+    const room = along - bl.r - half - 0.8;
+    if(room < -1.5) continue;
+    cap = Math.min(cap, room<=0.25 ? 0 : Math.sqrt(16*room));
+  }
+  return cap;
+}
+
+function drawRuinMinimap(){
+  const flash = settings.calm ? true : Math.floor(performance.now()/260)%2===0;
+  collapses.forEach(c=>{
+    const x = mapX(c.rect.x), y = mapZ(c.rect.z), w = Math.max(5, c.rect.hx*2*MM_SCALE_X()), h = Math.max(5, c.rect.hz*2*MM_SCALE_Z());
+    mctx.fillStyle = flash ? 'rgba(255,50,40,0.75)' : 'rgba(150,20,15,0.6)';
+    mctx.fillRect(x-w/2, y-h/2, w, h);
+    mctx.strokeStyle = '#fff'; mctx.lineWidth = 0.8; mctx.strokeRect(x-w/2, y-h/2, w, h);
+  });
+  ruins.forEach(r=>{
+    const x = mapX(r.b.x), y = mapZ(r.b.z);
+    mctx.fillStyle = '#3b2a24'; mctx.fillRect(x-4, y-4, 8, 8);
+    mctx.strokeStyle = '#ff6b4a'; mctx.lineWidth = 1.4;
+    mctx.beginPath(); mctx.moveTo(x-3,y-3); mctx.lineTo(x+3,y+3); mctx.moveTo(x+3,y-3); mctx.lineTo(x-3,y+3); mctx.stroke();
+  });
+}
+function MM_SCALE_X(){ return Math.abs(mapX(100)-mapX(0))/100; }
+function MM_SCALE_Z(){ return Math.abs(mapZ(100)-mapZ(0))/100; }
+
+
 function startStorm(){
   stormState.active = true;
   stormState.timer = stormState.duration;
-  stormState.nextFlashIn = 3+Math.random()*4;
+  stormState.nextFlashIn = 1.4+Math.random()*3;
+  stormState.nextCollapseIn = 8+Math.random()*5; stormState.collapses = 0;
   spawnStormDebris();
   document.getElementById('storm-panel').style.display = 'block';
-  toast('⛈️ A supercell is rolling in! Watch the wind and the wreckage.', 'bad');
+  toast('⛈️ A violent supercell is rolling in! Sheets of rain, lightning — and buildings may come down. Watch for red zones!', 'bad');
   SFX.stormStart();
-  newsHeliReport('News 9: a supercell is rolling in over downtown — expect debris in the streets.');
+  newsHeliReport('News 9: a violent supercell is over the city — structures are failing, stay clear of weakened buildings.');
 }
 function endStorm(survived){
   stormState.active = false;
@@ -1380,9 +2085,23 @@ function updateNewsHeli(dt){
   newsHeli.rotor.rotation.y += dt*26;
   newsHeli.tailRotor.rotation.z += dt*38;
 }
+const _newsQ = []; let _newsBusy = false;
+function newsTicker(msg){
+  msg = String(msg).replace(/^News 9:\s*/,'');
+  if(_newsQ.length>=4) _newsQ.shift();
+  _newsQ.push(msg);
+  if(!_newsBusy) _newsNext();
+}
+function _newsNext(){
+  const el = document.getElementById('news-ticker');
+  if(!_newsQ.length || !el){ _newsBusy = false; return; }
+  _newsBusy = true;
+  el.innerHTML = '<b>📰 NEWS 9</b>'+_newsQ.shift();
+  el.classList.add('show');
+  setTimeout(()=>{ el.classList.remove('show'); setTimeout(_newsNext, 500); }, 6500);
+}
 function newsHeliReport(msg){
-  if(!newsHeli.mesh) return;
-  setTimeout(()=>toast('📻 '+msg, null), 1200);
+  setTimeout(()=>newsTicker(msg), 1200);
 }
 
 const rescueHeli = { x:0, z:0, angle:0, alt:0, mesh:null, rotor:null, tailRotor:null, mode:'parked', fire:null, home:{x:0,z:0,alt:0} };
@@ -1433,7 +2152,7 @@ function updateRescueHeli(dt){
     if(!rescueHeli.fire || activeFires.indexOf(rescueHeli.fire)===-1){
       rescueHeli.fire = null; rescueHeli.mode = 'returning';
     } else {
-      rescueHeli.fire.intensity -= dt/6; // a bit faster than a single truck — it's the elite backup unit
+      if(rescueHeli.fire.phase==='burning') rescueHeli.fire.intensity -= dt/6; // a bit faster than a single truck — it's the elite backup unit
       if(rescueHeli.fire.intensity<=0){
         toast('🚁 The rescue chopper knocked down the blaze!', 'good');
         rescueHeli.fire = null; rescueHeli.mode = 'returning';
@@ -1645,25 +2364,148 @@ function buildFireTruckMesh(){
   });
   const headlights = new THREE.Mesh(new THREE.BoxGeometry(1.9,0.2,0.06), new THREE.MeshStandardMaterial({color:0xfff7c0, emissive:0xfff7c0, emissiveIntensity:0.7}));
   headlights.position.set(0,0.95,3.34); g.add(headlights);
-  addDriver(g, SEATS.firetruck, makeLook(nextPersonSeed(), {hat:5, beard:r4()}));
+  const driver = addDriver(g, SEATS.firetruck, makeLook(nextPersonSeed(), {hat:5, beard:r4()}));
   castAll(g);
-  return { mesh:g, wheels, beacon };
+  return { mesh:g, wheels, beacon, driver };
 }
 
-function buildFireMesh(){
+// ---- small pooled sprite particle sets (smoke, embers) ----
+let _smokeTex = null, _emberTex = null; const _flameTex = [];
+function _radialTex(stops){
+  const c = document.createElement('canvas'); c.width = c.height = 64;
+  const g = c.getContext('2d'), gr = g.createRadialGradient(32,32,1,32,32,31);
+  stops.forEach(([p,col])=>gr.addColorStop(p,col));
+  g.fillStyle = gr; g.fillRect(0,0,64,64);
+  return new THREE.CanvasTexture(c);
+}
+function getSmokeTex(){ return _smokeTex || (_smokeTex = _radialTex([[0,'rgba(255,255,255,0.95)'],[0.45,'rgba(255,255,255,0.55)'],[1,'rgba(255,255,255,0)']])); }
+function getEmberTex(){ return _emberTex || (_emberTex = _radialTex([[0,'rgba(255,240,170,1)'],[0.35,'rgba(255,150,40,0.8)'],[1,'rgba(255,80,0,0)']])); }
+function getFlameTex(i){
+  i = i%3;
+  if(_flameTex[i]) return _flameTex[i];
+  const c = document.createElement('canvas'); c.width = 64; c.height = 96;
+  const g = c.getContext('2d');
+  const tip = 30+i*2;
+  const body = (inset, grad)=>{
+    g.beginPath(); g.moveTo(32,95-inset);
+    g.bezierCurveTo(6+inset,80-inset, 4+inset,52, tip-6+i*3,28+inset*2);
+    g.bezierCurveTo(tip-2,16+inset*2, tip+4-i*2,10+inset, tip+1,2+inset*3);
+    g.bezierCurveTo(tip+14,22+inset*2, 60-inset,50, 58-inset,70);
+    g.bezierCurveTo(56-inset,88-inset, 44,95-inset, 32,95-inset);
+    g.closePath(); g.fillStyle = grad; g.fill();
+  };
+  let gr = g.createLinearGradient(0,96,0,0);
+  gr.addColorStop(0,'rgba(255,200,60,1)'); gr.addColorStop(0.45,'rgba(255,110,20,0.95)'); gr.addColorStop(1,'rgba(200,30,0,0)');
+  body(0,gr);
+  gr = g.createLinearGradient(0,96,0,20);
+  gr.addColorStop(0,'rgba(255,255,220,1)'); gr.addColorStop(0.6,'rgba(255,220,90,0.9)'); gr.addColorStop(1,'rgba(255,160,40,0)');
+  body(10,gr);
+  return (_flameTex[i] = new THREE.CanvasTexture(c));
+}
+function makeParticleSet(getTex, additive, cap){ return { getTex, additive, cap, list:[] }; }
+function emitParticle(set, group, x,y,z, vx,vy,vz, life, s0, grow, op, color){
+  let p = null;
+  for(let i=0;i<set.list.length;i++) if(!set.list[i].on){ p = set.list[i]; break; }
+  if(!p){
+    if(set.list.length>=set.cap) return;
+    const m = new THREE.SpriteMaterial({map:set.getTex(), transparent:true, depthWrite:false, blending: set.additive ? THREE.AdditiveBlending : THREE.NormalBlending});
+    const sp = new THREE.Sprite(m); sp.renderOrder = 3;
+    group.add(sp); p = { s:sp, m, on:false };
+    set.list.push(p);
+  }
+  p.on = true; p.t = 0; p.life = life; p.vx = vx; p.vy = vy; p.vz = vz; p.s0 = s0; p.grow = grow; p.op = op;
+  p.s.visible = true; p.s.position.set(x,y,z); p.s.scale.set(s0,s0,1); p.m.color.setHex(color); p.m.opacity = 0;
+}
+function stepParticles(set, dt){
+  for(let i=0;i<set.list.length;i++){
+    const p = set.list[i]; if(!p.on) continue;
+    p.t += dt; const k = p.t/p.life;
+    if(k>=1){ p.on = false; p.s.visible = false; continue; }
+    p.s.position.x += p.vx*dt; p.s.position.y += p.vy*dt; p.s.position.z += p.vz*dt;
+    const sc = p.s0*(1+p.grow*k); p.s.scale.set(sc,sc,1);
+    p.m.opacity = p.op*(k<0.12 ? k/0.12 : 1-(k-0.12)/0.88);
+  }
+}
+function disposeParticleSet(set){ set.list.forEach(p=>{ if(p.s.parent) p.s.parent.remove(p.s); p.m.dispose(); }); set.list.length = 0; }
+
+// A building fire starts as smoke pouring out of its windows; after SMOKE_DELAY seconds flames break out.
+const SMOKE_DELAY = 5;
+function buildFireMesh(b){
   const g = new THREE.Group();
-  const cnv = document.createElement('canvas'); cnv.width=64; cnv.height=64;
-  const ctx = cnv.getContext('2d');
-  ctx.font = '46px sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
-  ctx.fillText('🔥', 32, 36);
-  const tex = new THREE.CanvasTexture(cnv);
-  const sprite = new THREE.Sprite(new THREE.SpriteMaterial({map:tex, depthTest:false, transparent:true}));
-  sprite.scale.set(3.2,3.2,1);
-  sprite.position.y = 2.0;
-  sprite.renderOrder = 905;
-  g.add(sprite);
-  g.userData.sprite = sprite;
+  const gy = terrainHeightAt(b.x,b.z);
+  const topY = Math.max(5, Math.min(b.height-1.5, 26));
+  const n = 5 + Math.min(4, Math.floor(Math.sqrt(b.hx*b.hz)/6));
+  const wins = [], flames = [];
+  const face0 = Math.floor(Math.random()*4);
+  for(let i=0;i<n;i++){
+    const face = (face0+i)%4, along = (Math.random()*2-1)*0.75, y = 2.2+Math.random()*(topY-2.2);
+    let x,z,nx=0,nz=0;
+    if(face===0){ x=b.x+b.hx; z=b.z+along*b.hz; nx=1; }
+    else if(face===1){ x=b.x-b.hx; z=b.z+along*b.hz; nx=-1; }
+    else if(face===2){ x=b.x+along*b.hx; z=b.z+b.hz; nz=1; }
+    else { x=b.x+along*b.hx; z=b.z-b.hz; nz=-1; }
+    wins.push({ x:x+nx*0.5, y:gy+y, z:z+nz*0.5, nx, nz });
+  }
+  wins.push({ x:b.x+(Math.random()*2-1)*b.hx*0.5, y:gy+b.height+0.4, z:b.z+(Math.random()*2-1)*b.hz*0.5, nx:0, nz:0, roof:true });
+  wins.forEach((w,wi)=>{
+    for(let k=0;k<2;k++){
+      const m = new THREE.SpriteMaterial({map:getFlameTex(wi+k), transparent:true, depthWrite:false, blending:THREE.AdditiveBlending, opacity:0});
+      const sp = new THREE.Sprite(m); sp.center.set(0.5,0.06); sp.renderOrder = 4; sp.visible = false;
+      g.add(sp); flames.push({ s:sp, m, w, ph:Math.random()*10, size:(w.roof?3.6:2.4)+Math.random()*2.2, off:(k?0.5:-0.4) });
+    }
+  });
+  g.userData.fx = { wins, flames, smoke:makeParticleSet(getSmokeTex,false,qCap(60)), embers:makeParticleSet(getEmberTex,true,qCap(24)), emit:0, emitE:0 };
   return g;
+}
+function updateFireFx(f, dt){
+  const fx = f.mesh.userData.fx, burning = f.phase==='burning';
+  f.t += dt;
+  if(!burning && f.t>=SMOKE_DELAY){
+    f.phase = 'burning'; f.burnT = 0;
+    toast('🔥 The building has erupted in flames!', 'bad');
+    if(SFX.ignite) SFX.ignite();
+  }
+  if(f.phase==='burning') f.burnT += dt;
+  const amt = Math.max(0.12, f.intensity);
+  // smoke: ramps up through the warning phase, thick and dark once it's really burning
+  const rate = burning ? 9+10*amt : 3+Math.min(1,f.t/2)*9;
+  fx.emit += rate*dt;
+  const windN = fx.wins.length;
+  while(fx.emit>=1){
+    fx.emit -= 1;
+    const w = fx.wins[Math.floor(Math.random()*windN)];
+    const sp = 1.1+Math.random()*1.3, drift = 1.2+Math.sin(f.t*0.4)*0.6;
+    const dark = burning ? 0x2a2a2c : 0x6a6a6e;
+    emitParticle(fx.smoke, f.mesh, w.x, w.y, w.z, w.nx*sp+drift*0.6, 2.6+Math.random()*2.6, w.nz*sp+drift*0.3,
+                 3.2+Math.random()*2.2, 1.8+Math.random()*1.4, 4.2, burning ? 0.62 : 0.5, dark);
+  }
+  stepParticles(fx.smoke, dt);
+  if(burning){
+    fx.emitE += 10*amt*dt;
+    while(fx.emitE>=1){
+      fx.emitE -= 1;
+      const w = fx.wins[Math.floor(Math.random()*windN)];
+      emitParticle(fx.embers, f.mesh, w.x+w.nx*0.5, w.y+1, w.z+w.nz*0.5, w.nx*1.5+(Math.random()-0.5)*2, 3.5+Math.random()*3.5, w.nz*1.5+(Math.random()-0.5)*2, 1.1+Math.random()*0.9, 0.35+Math.random()*0.35, -0.4, 0.95, 0xffffff);
+    }
+  }
+  stepParticles(fx.embers, dt);
+  const ramp = burning ? Math.min(1, f.burnT/1.4) : 0;
+  for(let i=0;i<fx.flames.length;i++){
+    const fl = fx.flames[i];
+    if(!burning){ fl.s.visible = false; continue; }
+    fl.s.visible = true;
+    const t = f.t*1.0, fk = 0.82+0.28*Math.sin(t*11+fl.ph)+0.14*Math.sin(t*23+fl.ph*2.3);
+    const sz = fl.size*Math.max(0.12,f.intensity)*ramp*fk;
+    fl.s.scale.set(sz*(0.75+0.2*Math.sin(t*14+fl.ph*1.7)), sz*1.25, 1);
+    fl.s.position.set(fl.w.x+fl.w.nx*0.35+fl.off*(fl.w.nz?1:0), fl.w.y-0.6+Math.sin(t*9+fl.ph)*0.12, fl.w.z+fl.w.nz*0.35+fl.off*(fl.w.nx?1:0));
+    fl.m.opacity = Math.min(1, 0.7+0.3*Math.sin(t*17+fl.ph))*ramp;
+  }
+}
+function disposeFireFx(f){
+  const fx = f.mesh.userData.fx;
+  disposeParticleSet(fx.smoke); disposeParticleSet(fx.embers);
+  fx.flames.forEach(fl=>{ fl.m.dispose(); });
+  scene.remove(f.mesh);
 }
 
 function spawnFireTrucks(){
@@ -1718,35 +2560,36 @@ function tryIgniteFire(){
   startFireAt(candidates[Math.floor(Math.random()*candidates.length)]);
 }
 
-function startFireAt(b){
-  const mesh = buildFireMesh();
+function startFireAt(b, opts){
+  newsTicker('Fire reported in the '+districtOf(b.ix)+' district — crews are on the way.');
   const fx = b.x + (Math.random()<0.5?-1:1)*b.hx*0.55;
   const fz = b.z + (Math.random()<0.5?-1:1)*b.hz*0.55;
-  mesh.position.set(fx, terrainHeightAt(fx,fz), fz);
-  scene.add(mesh);
-  const fire = { x:fx, z:fz, building:b, mesh, intensity:1, truck:null, t:Math.random()*10, dmgCooldown:0 };
+  const fire = { x:fx, z:fz, building:b, mesh:buildFireMesh(b), intensity:1, truck:null, t:0, dmgCooldown:0, phase:'smoke', burnT:0 };
+  scene.add(fire.mesh);
   activeFires.push(fire);
-  toast("🔥 Lightning struck — a building's on fire!", 'bad');
+  if(opts && opts.player){
+    fire.truck = opts.player;   // truthy marker: the AI crews leave this one to you
+    toast('🔥 Fire call! Smoke is pouring out of a building — get the engine there.', 'bad');
+    return fire;
+  }
+  toast("💨 Lightning struck — smoke is pouring out of a building!", 'bad');
   dispatchTruckTo(fire);
+  return fire;
 }
 
 function updateFires(dt){
   for(let i=activeFires.length-1;i>=0;i--){
     const f = activeFires[i];
-    f.t += dt;
-    const flick = 1 + Math.sin(f.t*9)*0.08 + Math.sin(f.t*17)*0.04;
-    const scale = 3.2*flick*Math.max(0.15, f.intensity);
-    f.mesh.userData.sprite.scale.set(scale,scale,1);
-    f.mesh.position.set(f.x, terrainHeightAt(f.x,f.z)+0.2+Math.sin(f.t*9)*0.05, f.z);
+    updateFireFx(f, dt);
     f.dmgCooldown -= dt;
     const dist = Math.hypot(player.x-f.x, player.z-f.z);
-    if(dist < 3 && f.dmgCooldown<=0){
+    if(f.phase==='burning' && dist < 3 && f.dmgCooldown<=0){
       applyDamage(3);
       SFX.burn();
       f.dmgCooldown = 1.2;
     }
     if(f.intensity<=0){
-      scene.remove(f.mesh);
+      disposeFireFx(f);
       startBuildingRepair(f.building);
       activeFires.splice(i,1);
     }
@@ -1764,7 +2607,7 @@ function updateFireTrucks(dt){
         returnTruckHome(t);
         continue;
       }
-      t.fire.intensity -= dt/9;
+      if(t.fire.phase==='burning') t.fire.intensity -= dt/9;   // nothing to hose down until the flames break out
       if(t.fire.intensity<=0){
         toast('🚒 The fire department put out the blaze!', 'good');
         t.fire = null;
@@ -1891,9 +2734,18 @@ function buildAmbulanceMesh(){
   });
   const headlights = new THREE.Mesh(new THREE.BoxGeometry(1.8,0.2,0.06), new THREE.MeshStandardMaterial({color:0xfff7c0, emissive:0xfff7c0, emissiveIntensity:0.7}));
   headlights.position.set(0,0.9,2.3); g.add(headlights);
-  addDriver(g, SEATS.ambulance, makeLook(nextPersonSeed(), {hat:0}));
+  // rear doors (hinged at the back corners) and the dark cargo opening they reveal
+  const doors = [];
+  [1,-1].forEach(side=>{
+    const pv = new THREE.Group(); pv.position.set(side*1.05,1.15,-2.66);
+    const dm = new THREE.Mesh(new THREE.BoxGeometry(1.0,1.75,0.07), bodyMat); dm.position.x = -side*0.5; pv.add(dm);
+    g.add(pv); doors.push({pv, side});
+  });
+  const recess = new THREE.Mesh(new THREE.BoxGeometry(1.9,1.6,0.04), new THREE.MeshStandardMaterial({color:0x1d1f24, roughness:0.9}));
+  recess.position.set(0,1.15,-2.655); recess.visible = false; g.add(recess);
+  const driver = addDriver(g, SEATS.ambulance, makeLook(nextPersonSeed(), {hat:0}));
   castAll(g);
-  return { mesh:g, wheels, beaconR, beaconB };
+  return { mesh:g, wheels, beaconR, beaconB, doors, recess, driver };
 }
 
 function buildEmergencyMesh(){
@@ -1921,8 +2773,8 @@ function spawnAmbulances(){
     scene.add(built.mesh);
     ambulances.push({
       x, z, angle:-Math.PI/2, speed:0,
-      mesh: built.mesh, wheels: built.wheels, beaconR: built.beaconR, beaconB: built.beaconB,
-      path:null, pathIndex:0, mode:'garaged', emergency:null
+      mesh: built.mesh, wheels: built.wheels, beaconR: built.beaconR, beaconB: built.beaconB, doors: built.doors, recess: built.recess, driver: built.driver,
+      path:null, pathIndex:0, mode:'garaged', emergency:null, crew:null
     });
   }
 }
@@ -1960,7 +2812,8 @@ function tryTriggerEmergency(){
   startEmergencyAt(candidates[Math.floor(Math.random()*candidates.length)]);
 }
 
-function startEmergencyAt(b){
+function startEmergencyAt(b, opts){
+  newsTicker('Medical emergency reported in the '+districtOf(b.ix)+' district.');
   const mesh = buildEmergencyMesh();
   const ex = b.x + (Math.random()<0.5?-1:1)*b.hx*0.55;
   const ez = b.z + (Math.random()<0.5?-1:1)*b.hz*0.55;
@@ -1968,8 +2821,14 @@ function startEmergencyAt(b){
   scene.add(mesh);
   const emergency = { x:ex, z:ez, building:b, mesh, severity:1, ambulance:null, t:0 };
   activeEmergencies.push(emergency);
+  if(opts && opts.player){
+    emergency.ambulance = opts.player;   // claimed by the player's ambulance — no AI dispatch
+    toast('🚨 Medical call! Someone needs an ambulance.', 'bad');
+    return emergency;
+  }
   toast('🚨 Medical emergency reported!', 'bad');
   dispatchAmbulanceTo(emergency);
+  return emergency;
 }
 
 function updateEmergencies(dt){
@@ -1983,20 +2842,179 @@ function updateEmergencies(dt){
   }
 }
 
+/* ----- paramedic crew: rush in, bring the patient out on a stretcher, load up, drive off ----- */
+function buildMedicMesh(){
+  const g = new THREE.Group();
+  g.add(buildPedestrianMesh({hat:0}));
+  const shirt = new THREE.Mesh(new THREE.CylinderGeometry(0.2,0.17,0.34,8), new THREE.MeshStandardMaterial({color:0x1f5fbf}));
+  shirt.position.y = 1.1; g.add(shirt);
+  const band = new THREE.Mesh(new THREE.CylinderGeometry(0.205,0.185,0.06,8), new THREE.MeshStandardMaterial({color:0xf2f2f2}));
+  band.position.y = 1.02; g.add(band);
+  castAll(g);
+  return g;
+}
+function buildStretcherMesh(){
+  const g = new THREE.Group();
+  const frame = new THREE.Mesh(new THREE.BoxGeometry(0.72,0.07,2.0), new THREE.MeshStandardMaterial({color:0x8a8f96, metalness:0.5, roughness:0.4}));
+  frame.position.y = 0.55; g.add(frame);
+  const pad = new THREE.Mesh(new THREE.BoxGeometry(0.64,0.1,1.9), new THREE.MeshStandardMaterial({color:0xe8e8e8, roughness:0.8}));
+  pad.position.y = 0.63; g.add(pad);
+  [-1.05,1.05].forEach(hz=>{ const h = new THREE.Mesh(new THREE.BoxGeometry(0.5,0.05,0.05), new THREE.MeshStandardMaterial({color:0x5a5f66})); h.position.set(0,0.62,hz); g.add(h); });
+  [[-0.3,-0.8],[0.3,-0.8],[-0.3,0.8],[0.3,0.8]].forEach(([lx,lz])=>{ const w = new THREE.Mesh(new THREE.CylinderGeometry(0.07,0.07,0.05,8), new THREE.MeshStandardMaterial({color:0x222222})); w.rotation.z = Math.PI/2; w.position.set(lx,0.38,lz); g.add(w); });
+  const patient = buildPedestrianMesh();
+  patient.rotation.x = -Math.PI/2; patient.position.set(0,0.85,0.9);
+  g.add(patient);
+  const blanket = new THREE.Mesh(new THREE.BoxGeometry(0.72,0.09,1.0), new THREE.MeshStandardMaterial({color:0x2f6fb5, roughness:0.9}));
+  blanket.position.set(0,0.78,0.4); g.add(blanket);
+  castAll(g);
+  return g;
+}
+function setAmbDoors(a, k){
+  k = Math.max(0, Math.min(1, k)); a.doorOpen = k;
+  a.doors.forEach(d=>{ d.pv.rotation.y = -d.side*1.9*k; });
+  a.recess.visible = k>0.04;
+}
+function medicFollow(m, dt, speed){
+  if(!m.path || !m.path.length) return true;
+  const tp = m.path[0], dx = tp.x-m.x, dz = tp.z-m.z, d = Math.hypot(dx,dz), stp = speed*dt;
+  if(d<=stp){ m.x = tp.x; m.z = tp.z; m.path.shift(); }
+  else { m.x += dx/d*stp; m.z += dz/d*stp; m.mesh.rotation.y = Math.atan2(dx,dz); }
+  m.bob = (m.bob||0)+dt*speed*2.4;
+  m.mesh.position.set(m.x, terrainHeightAt(m.x,m.z)+Math.abs(Math.sin(m.bob))*0.07, m.z);
+  return m.path.length===0;
+}
+function crewHeadingBlend(from, to, k){ let d = to-from; while(d>Math.PI) d-=Math.PI*2; while(d<-Math.PI) d+=Math.PI*2; return from+d*k; }
+function initCrew(a){
+  const e = a.emergency, b = e.building;
+  const fwd = {x:Math.sin(a.angle), z:Math.cos(a.angle)}, left = {x:Math.cos(a.angle), z:-Math.sin(a.angle)};
+  const D = b ? { x:Math.max(b.x-b.hx, Math.min(b.x+b.hx, a.x)), z:Math.max(b.z-b.hz, Math.min(b.z+b.hz, a.z)) } : { x:e.x, z:e.z };
+  const cab = side=>({ x:a.x+left.x*1.55*side+fwd.x*1.3, z:a.z+left.z*1.55*side+fwd.z*1.3 });
+  const medics = [1,-1].map(side=>{
+    const mesh = buildMedicMesh(), c = cab(side);
+    mesh.position.set(c.x, terrainHeightAt(c.x,c.z), c.z); mesh.visible = false; scene.add(mesh);
+    return { mesh, x:c.x, z:c.z, side, path:[], bob:0 };
+  });
+  const dl = Math.hypot(D.x-a.x, D.z-a.z) || 1, ux = (D.x-a.x)/dl, uz = (D.z-a.z)/dl;
+  a.crew = { phase:'exit', t:0, total:0, e, D, fwd, left, medics, stretcher:null, inside:!!b, ux, uz, cab,
+             pos:{x:D.x,z:D.z}, heading:0, load:0, sh:0 };
+  if(a.driver) a.driver.visible = false;
+  setAmbDoors(a, 0);
+  if(SFX.thunk) SFX.thunk();
+}
+function finishCrew(a){
+  const c = a.crew; if(!c) return;
+  c.medics.forEach(m=>scene.remove(m.mesh));
+  if(c.stretcher) scene.remove(c.stretcher);
+  if(a.driver) a.driver.visible = true;
+  setAmbDoors(a, 0);
+  a.crew = null;
+}
+function updateCrew(a, dt){
+  const c = a.crew; if(!c) return true;
+  c.t += dt; c.total += dt;
+  const sx = Math.sin(a.angle), sz = Math.cos(a.angle);       // ambulance forward
+  const fs = (x,z)=>(x-a.x)*sx+(z-a.z)*sz;                     // position along the ambulance's length
+  if(c.total>90){ if(c.stretcher) c.stretcher.visible = false; return true; }   // safety net
+  if(c.phase==='exit'){
+    c.medics.forEach(m=>{ m.mesh.visible = true; });
+    if(c.t>=0.8){
+      c.medics.forEach((m,i)=>{ const off = (i?-1:1)*0.7; m.path = [{ x:c.D.x - c.uz*off, z:c.D.z + c.ux*off }]; });
+      c.phase = 'goIn'; c.t = 0;
+    }
+  }
+  else if(c.phase==='goIn'){
+    let done = true;
+    c.medics.forEach(m=>{ if(!medicFollow(m,dt,6.4)) done = false; });
+    if(done){
+      if(c.inside) c.medics.forEach(m=>{ m.mesh.visible = false; });
+      c.phase = 'inside'; c.t = 0; c.dur = c.inside ? 3.6+Math.random()*1.6 : 2.2;
+    }
+  }
+  else if(c.phase==='inside'){
+    if(c.t>=c.dur){
+      const e = c.e;
+      scene.remove(e.mesh);
+      if(e.ped){ const pp = e.ped; pp.state = 'hidden'; pp.mesh.visible = false; pp.hideT = 60; }
+      const i = activeEmergencies.indexOf(e); if(i!==-1) activeEmergencies.splice(i,1);
+      c.stretcher = buildStretcherMesh(); scene.add(c.stretcher);
+      c.pos = { x:c.D.x, z:c.D.z };
+      c.P = { x:a.x - sx*4.55, z:a.z - sz*4.55 };
+      c.heading = Math.atan2(c.P.x-c.pos.x, c.P.z-c.pos.z);
+      c.medics.forEach(m=>{ m.mesh.visible = true; m.path = []; });
+      toast('🚑 Paramedics are bringing the patient out!', null);
+      c.phase = 'carry'; c.t = 0;
+    }
+  }
+  else if(c.phase==='carry' || c.phase==='load'){
+    if(c.phase==='carry'){
+      setAmbDoors(a, a.doorOpen + dt/0.7);
+      if(a.doorOpen<0.1 && SFX.thunk && c.t<dt*1.5) SFX.thunk();
+      const dx = c.P.x-c.pos.x, dz = c.P.z-c.pos.z, d = Math.hypot(dx,dz), stp = 2.8*dt;
+      const hd = Math.atan2(dx,dz);
+      c.heading = crewHeadingBlend(c.heading, d<5 ? a.angle : hd, Math.min(1, dt*4));
+      if(d<=stp){ c.pos.x = c.P.x; c.pos.z = c.P.z; c.heading = a.angle; c.phase = 'load'; c.t = 0; }
+      else { c.pos.x += dx/d*stp; c.pos.z += dz/d*stp; }
+    } else {
+      setAmbDoors(a, 1);
+      c.heading = a.angle;
+      const k = Math.min(1, c.t/1.8), sPos = -4.55 + k*3.4;           // stretcher centre slides along the ambulance
+      c.pos.x = a.x + sx*sPos; c.pos.z = a.z + sz*sPos;
+      if(c.t>=1.8){ c.stretcher.visible = false; c.phase = 'shut'; c.t = 0; if(SFX.thunk) SFX.thunk(); }
+    }
+    if(c.stretcher.visible){
+      const gy = terrainHeightAt(c.pos.x,c.pos.z);
+      c.stretcher.position.set(c.pos.x, gy+0.38, c.pos.z);
+      c.stretcher.rotation.y = c.heading;
+      const hx = Math.sin(c.heading), hz = Math.cos(c.heading);
+      const front = c.medics[0], back = c.medics[1];
+      if(c.phase==='carry'){
+        front.x = c.pos.x+hx*1.3; front.z = c.pos.z+hz*1.3;
+        back.x = c.pos.x-hx*1.3;  back.z = c.pos.z-hz*1.3;
+      } else {
+        const k = Math.min(1, c.t/0.5);                                   // front medic steps aside, back medic pushes
+        const lx = c.left.x*c.medics[0].side, lz = c.left.z*c.medics[0].side;
+        front.x = c.pos.x+hx*1.3+lx*1.5*k; front.z = c.pos.z+hz*1.3+lz*1.5*k;
+        const sb = Math.min(fs(c.pos.x,c.pos.z)-1.3, -3.0);
+        back.x = a.x+sx*sb; back.z = a.z+sz*sb;
+      }
+      [front,back].forEach((m,i)=>{
+        m.mesh.position.set(m.x, terrainHeightAt(m.x,m.z)+Math.abs(Math.sin(c.total*5+i))*0.04, m.z);
+        m.mesh.rotation.y = c.heading;
+      });
+    }
+  }
+  else if(c.phase==='shut'){
+    setAmbDoors(a, 1 - c.t/0.9);
+    if(c.t===dt || !c.sent){
+      c.sent = true;
+      c.medics.forEach((m,i)=>{
+        const side = m.side, back = (m.x-a.x)*sx+(m.z-a.z)*sz;
+        const sideX = a.x+c.left.x*1.95*side, sideZ = a.z+c.left.z*1.95*side;
+        const cb = c.cab(side);
+        m.path = [ { x:sideX+sx*Math.min(back,-3.2), z:sideZ+sz*Math.min(back,-3.2) }, { x:cb.x, z:cb.z } ];
+      });
+    }
+    let done = true;
+    c.medics.forEach(m=>{ if(!medicFollow(m,dt,4.2)) done = false; });
+    if(c.t>=0.9 && done){ setAmbDoors(a,0); return true; }
+  }
+  return false;
+}
+
 function updateAmbulances(dt){
   for(let i=0;i<ambulances.length;i++){
     const a = ambulances[i];
     if(a.mode==='garaged') continue;
 
-    if(a.mode==='treating'){
-      if(!a.emergency){ a.mode='garaged'; a.mesh.visible=false; continue; }
-      a.emergency.severity -= dt/6;
-      if(a.emergency.severity<=0){
-        scene.remove(a.emergency.mesh);
-        if(a.emergency.ped){ const pp = a.emergency.ped; pp.state = 'hidden'; pp.mesh.visible = false; pp.hideT = 60; }   // off to County General
-        const idx = activeEmergencies.indexOf(a.emergency);
-        if(idx!==-1) activeEmergencies.splice(idx,1);
-        toast(a.emergency.ped ? '🚑 The injured pedestrian is on board — heading to County General' : '🚑 Patient loaded — heading to County General', null);
+    if(a.mode==='crew'){
+      if(!a.emergency){ finishCrew(a); a.mode='garaged'; a.mesh.visible=false; continue; }
+      const blinkC = Math.sin(performance.now()*0.012+i)>0;
+      a.beaconR.material.emissiveIntensity = blinkC?1.2:0.2;
+      a.beaconB.material.emissiveIntensity = blinkC?0.2:1.2;
+      if(updateCrew(a,dt)){
+        const wasPed = !!a.emergency.ped;
+        finishCrew(a);
+        toast(wasPed ? '🚑 The injured pedestrian is on board — heading to County General' : '🚑 Patient loaded — heading to County General', null);
         a.emergency = null;
         sendAmbulanceToHospital(a);
       }
@@ -2005,7 +3023,7 @@ function updateAmbulances(dt){
 
     if(!a.path || a.path.length===0){
       if(a.mode==='toScene'){
-        a.mode='treating';
+        a.mode='crew'; initCrew(a);
       } else if(a.mode==='toHospital'){
         a.mode='garaged'; a.mesh.visible=false;
         toast('✅ Patient delivered safely.', 'good');
@@ -2023,7 +3041,7 @@ function updateAmbulances(dt){
       if(a.pathIndex >= a.path.length){
         a.path = null;
         if(a.mode==='toScene'){
-          a.mode='treating';
+          a.mode='crew'; initCrew(a);
         } else if(a.mode==='toHospital'){
           a.mode='garaged'; a.mesh.visible=false;
           toast('✅ Patient delivered safely.', 'good');
@@ -2166,13 +3184,15 @@ function pickNewPatrolRoute(p){
   p.path = path; p.pathIndex = 0; p.mode = 'patrol';
 }
 
-function tryGoWanted(){
+function tryGoWanted(radius){
+  if(duty.on) return;   // police wave emergency vehicles through
   if(wantedState.active || wantedState.cooldownTimer>0) return;
+  radius = radius || POLICE_DETECT_RADIUS;
   let nearest=null, nd=Infinity;
   patrolCars.forEach(p=>{
     if(p.mode!=='patrol' && p.mode!=='pausedPatrol') return;
     const d = Math.hypot(p.x-player.x, p.z-player.z);
-    if(d<POLICE_DETECT_RADIUS && d<nd){ nd=d; nearest=p; }
+    if(d<radius && d<nd){ nd=d; nearest=p; }
   });
   if(!nearest) return;
   nearest.mode = 'pursuing';
@@ -2296,8 +3316,22 @@ function updatePatrolCars(dt){
           const lead = (i%2===0) ? Math.min(1.0, dCatch/30) : Math.min(3.2, dCatch/22);
           tx += Math.sin(chaseTarget.angle)*chaseTarget.speed*lead; tz += Math.cos(chaseTarget.angle)*chaseTarget.speed*lead;
         }
-        const path = computeRoadPath(p.x, p.z, tx, tz);
-        if(path){ p.path = path; p.pathIndex = 0; }
+        let path = computeRoadPath(p.x, p.z, tx, tz);
+        if(!path || !path.length) path = [{x:tx,z:tz}];                    // no road route: just head straight for it
+        else if(p.mode!=='ticketChase'){
+          // the route starts at the nearest intersection, which is often already behind a car doing 40+ — skip it
+          // so the cruiser keeps driving forward instead of swinging back around (that was the circling)
+          const fx = Math.sin(p.angle), fz = Math.cos(p.angle);
+          while(path.length>1){
+            const w0 = path[0], w1 = path[1];
+            const d0 = (w0.x-p.x)*fx+(w0.z-p.z)*fz, d1 = (w1.x-p.x)*fx+(w1.z-p.z)*fz;
+            if(d0<0 && d1>0 && Math.hypot(w0.x-p.x,w0.z-p.z)<45) path.shift(); else break;
+          }
+          // finish on the target itself, not on the nearest intersection to it
+          const last = path[path.length-1];
+          if(Math.hypot(last.x-tx,last.z-tz)<50) path.push({x:tx,z:tz});
+        }
+        p.path = path; p.pathIndex = 0;
         p.repathTimer = 0.45 + Math.random()*0.2;
       }
     } else if(!p.path || p.path.length===0 || p.pathIndex>=p.path.length){
@@ -2309,7 +3343,7 @@ function updatePatrolCars(dt){
     const target = p.path[p.pathIndex];
     const dx = target.x-p.x, dz = target.z-p.z;
     const dist = Math.hypot(dx,dz);
-    if(dist < 4){
+    if(dist < Math.max(4, p.speed*0.1)){
       p.pathIndex++;
       if(p.pathIndex >= p.path.length && !isChasing){
         p.mode='pausedPatrol'; p.pauseTimer = 1.5+Math.random()*2.5; p.path=null;
@@ -2321,13 +3355,19 @@ function updatePatrolCars(dt){
     let rel = bearing - p.angle;
     while(rel>Math.PI) rel-=Math.PI*2;
     while(rel<-Math.PI) rel+=Math.PI*2;
-    const maxTurn = (isChasing?3.8:2.2)*dt;
+    const maxTurn = (p.mode==='pursuing' ? 4.6 : isChasing ? 3.8 : 2.2)*dt;
     p.angle += Math.max(-maxTurn, Math.min(maxTurn, rel));
     if(p.mode==='pursuing'){
       // keep up with whatever you're driving, and floor it when you've pulled ahead
+      // a real high-speed chase: the cruiser runs at the top speed of whatever you're driving
+      // (and pulls extra hard if you get ahead), but has to brake for sharp corners
       const dTo = Math.hypot(player.x-p.x, player.z-p.z);
-      const mine = Math.max(20, Math.min(42, baseStats().maxSpeed*0.97));
-      p.speed = mine * (dTo>70 ? 1.25 : 1);
+      const top = Math.max(22, Math.min(140, baseStats().maxSpeed*(boost.t>0 ? 2 : 1)));
+      const aim = top * (dTo>70 ? 1.15 : 1);
+      const ar = Math.abs(rel);
+      const turnPen = ar>2.2 ? 0.35 : 1 - 0.5*Math.min(1, ar/1.2);
+      const want = aim*turnPen;
+      p.speed += (want-p.speed)*Math.min(1, dt*(want>p.speed ? 2.2 : 5));
     } else if(p.mode==='pursuingCrime' && crimeState.getaway){
       const dTo = Math.hypot(crimeState.getaway.x-p.x, crimeState.getaway.z-p.z);
       p.speed = crimeState.getaway.speed*1.45 * (dTo>80 ? 1.2 : 1);      // clearly faster than the robbers
@@ -2410,6 +3450,7 @@ function resolveCrime(by){
 
 function tryTriggerRobbery(){
   if(crimeState.active || !bankInfo) return;
+  newsTicker('Bank robbery! A getaway car is racing out of First Pizza Trust.');
   const mesh = buildCarMesh(0x151515);
   const sp = bankInfo.dispatch;
   mesh.position.set(sp.x, terrainHeightAt(sp.x,sp.z), sp.z);
@@ -2779,6 +3820,7 @@ function buildSky(){
 }
 let skyDome = null, skyGlow = null, skyGlowDir = null;
 buildSky();
+buildEnvironment();
 function followSky(){
   if(skyDome) skyDome.position.copy(camera.position);
   if(skyGlow) skyGlow.position.copy(camera.position).add(skyGlowDir);
@@ -3565,6 +4607,7 @@ function buildOldtownBuilding(x,z,hx,hz,height,color){
 }
 
 function addBuildingMesh(x,z,hx,hz,height,color,roofStyle,wallStyle){
+  const _c0b = scene.children.length;
   if(wallStyle==='house')          buildHouse(x,z,hx,hz,height,color);
   else if(wallStyle==='harbor')    buildHarborBuilding(x,z,hx,hz,height,color);
   else if(wallStyle==='oldtown')   buildOldtownBuilding(x,z,hx,hz,height,color);
@@ -3573,6 +4616,7 @@ function addBuildingMesh(x,z,hx,hz,height,color,roofStyle,wallStyle){
     if(height>30) buildTower(x,z,hx,hz,height,color);
     else          buildMidrise(x,z,hx,hz,height,color);
   }
+  _partsByPos.set(_pk(x,z), scene.children.slice(_c0b));
   return null;
 }
 
@@ -5819,7 +6863,7 @@ function activateBoost(){
   try{ SFX.reward(); }catch(e){}
   updateBoostHUD();
 }
-window.addEventListener('keydown', e=>{ if(e.code==='KeyB' && !e.repeat && state.running && !e.ctrlKey && !e.metaKey && !e.altKey) activateBoost(); });
+window.addEventListener('keydown', e=>{ if(e.code===settings.binds.boost && !e.repeat && state.running && !e.ctrlKey && !e.metaKey && !e.altKey) activateBoost(); });
 function updateBoostHUD(){
   const el = document.getElementById('boost-hud'); if(!el) return;
   const txt = boost.t>0 ? '⚡ BOOSTING '+boost.t.toFixed(1)+'s'+(boost.charges?'  ·  '+boost.charges+' stored':'')
@@ -6035,6 +7079,7 @@ function updateRunner(dt,y){
 }
 function toggleFoot(){
   if(!state.running || state.paused) return;
+  if(duty.on){ toast('Stay with the rig — you\'re on shift 🚨', null); return; }
   if(foot.on){
     const d = Math.hypot(player.x-foot.vx, player.z-foot.vz);
     if(dive.on){ toast('Open your parachute with H!','bad'); return; }
@@ -6081,7 +7126,7 @@ function boardVehicle(){
   if(player.pizzaBox) player.pizzaBox.visible = state.orders.length>0 && !player.load;
   if(state.orders.length===0) resetOrderUI();
 }
-window.addEventListener('keydown', e=>{ if(e.code==='KeyF' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) toggleFoot(); });
+window.addEventListener('keydown', e=>{ if(e.code===settings.binds.foot && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) toggleFoot(); });
 { const fb = document.getElementById('foot-btn'); if(fb){ fb.addEventListener('pointerdown', e=>{ e.preventDefault(); toggleFoot(); }); } }
 
 /* =========================================================
@@ -7055,15 +8100,22 @@ function buildMuscleCarMesh(){
 
 // Shared belly-plate texture for any helicopter variant (player, news,
 // rescue) — same canvas-texture technique as the vehicle decals.
+// x of the helicopter body's skin at a given z (the body tapers from r 0.68 at the tail to 0.78 at the nose)
+function heliBodyR(z){ return 0.68 + 0.1*Math.max(0,Math.min(1,(z+1.6)/3.0)); }
+function heliSideX(z){ return heliBodyR(z)*0.991; }
 function makeHeliLabelTexture(text, bg){
-  const w=256,h=96;
+  const w=320,h=128;
   const cnv=document.createElement('canvas'); cnv.width=w; cnv.height=h;
   const ctx=cnv.getContext('2d');
-  ctx.fillStyle=bg; ctx.fillRect(0,0,w,h);
+  ctx.clearRect(0,0,w,h);
+  const rr=(x,y,ww,hh,r)=>{ ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+ww,y,x+ww,y+hh,r); ctx.arcTo(x+ww,y+hh,x,y+hh,r); ctx.arcTo(x,y+hh,x,y,r); ctx.arcTo(x,y,x+ww,y,r); ctx.closePath(); };
+  ctx.fillStyle=bg; rr(4,4,w-8,h-8,22); ctx.fill();
+  ctx.strokeStyle='rgba(255,255,255,0.9)'; ctx.lineWidth=5; rr(11,11,w-22,h-22,16); ctx.stroke();
   ctx.fillStyle='#ffffff';
-  ctx.font='bold 54px sans-serif';
+  let fs=78; ctx.font='bold '+fs+'px sans-serif';
+  const mw=ctx.measureText(text).width; if(mw>w*0.78){ fs=Math.floor(fs*w*0.78/mw); ctx.font='bold '+fs+'px sans-serif'; }
   ctx.textAlign='center'; ctx.textBaseline='middle';
-  ctx.fillText(text, w/2, h/2+4);
+  ctx.fillText(text, w/2, h/2+3);
   return new THREE.CanvasTexture(cnv);
 }
 
@@ -7072,11 +8124,12 @@ function makeHeliLabelTexture(text, bg){
 // label so they read as distinct units at a glance.
 function buildHelicopterMesh(bodyColor, labelText, labelBg){
   const g = new THREE.Group();
+  g.userData.heli = true;   // attachDecal uses hand-placed spots on this body
   const bodyMat = new THREE.MeshStandardMaterial({color:bodyColor, roughness:0.35, metalness:0.25});
   const glassMat = new THREE.MeshStandardMaterial({color:0x2c3e50, roughness:0.15, metalness:0.4, transparent:true, opacity:0.4, depthWrite:false});
   const darkMat = new THREE.MeshStandardMaterial({color:0x22242b, roughness:0.5, metalness:0.4});
 
-  const body = new THREE.Mesh(new THREE.CylinderGeometry(0.78,0.68,3.0,10), bodyMat);
+  const body = new THREE.Mesh(new THREE.CylinderGeometry(0.78,0.68,3.0,24), bodyMat);
   body.rotation.x = Math.PI/2;
   body.position.set(0,1.35,-0.1);
   g.add(body);
@@ -7127,12 +8180,13 @@ function buildHelicopterMesh(bodyColor, labelText, labelBg){
 
   if(labelText){
     const tex = makeHeliLabelTexture(labelText, labelBg||'#111111');
-    const mat = new THREE.MeshBasicMaterial({map:tex, transparent:true});
-    const plateR = new THREE.Mesh(new THREE.PlaneGeometry(1.7,0.64), mat);
-    plateR.position.set(0.79,1.45,-1.4); plateR.rotation.y = Math.PI/2;
+    const mat = new THREE.MeshBasicMaterial({map:tex, transparent:true, polygonOffset:true, polygonOffsetFactor:-2, polygonOffsetUnits:-2});
+    const lx = heliSideX(-1.0)+0.004;
+    const plateR = new THREE.Mesh(new THREE.PlaneGeometry(1.0,0.4), mat);
+    plateR.position.set(lx,1.4,-1.0); plateR.rotation.y = Math.PI/2;
     g.add(plateR);
-    const plateL = new THREE.Mesh(new THREE.PlaneGeometry(1.7,0.64), mat);
-    plateL.position.set(-0.79,1.45,-1.4); plateL.rotation.y = -Math.PI/2;
+    const plateL = new THREE.Mesh(new THREE.PlaneGeometry(1.0,0.4), mat);
+    plateL.position.set(-lx,1.4,-1.0); plateL.rotation.y = -Math.PI/2;
     g.add(plateL);
   }
 
@@ -7142,8 +8196,8 @@ function buildHelicopterMesh(bodyColor, labelText, labelBg){
   pizzaBox.position.set(0,0.6,-1.75); pizzaBox.visible = false; g.add(pizzaBox);
 
   const hCav = new THREE.Mesh(new THREE.BoxGeometry(0.03,0.55,0.9), new THREE.MeshStandardMaterial({color:0x0b0b0d, roughness:1}));
-  hCav.position.set(0.77,1.22,-0.1); g.add(hCav);
-  const hHinge = new THREE.Group(); hHinge.position.set(0.79,1.5,-0.1); g.add(hHinge);
+  hCav.position.set(heliSideX(-0.1)+0.003,1.22,-0.1); g.add(hCav);
+  const hHinge = new THREE.Group(); hHinge.position.set(heliSideX(-0.1)+0.012,1.5,-0.1); g.add(hHinge);
   const hHatch = new THREE.Mesh(new THREE.BoxGeometry(0.04,0.6,0.95), new THREE.MeshStandardMaterial({color:bodyColor, roughness:0.35, metalness:0.25}));
   hHatch.position.set(0,-0.3,0); hHinge.add(hHatch);
   castAll(g);
@@ -7158,9 +8212,20 @@ const vehicleDefs = {
   pizzacar:   { name:'🚗 Pizza Car',     cost:180, maxSpeed:30, accel:16, turnRate:1.8, armor:0.7,  decayMul:0.82, capacity:2, build:buildPizzaCarMesh },
   deliveryvan:{ name:'🚐 Delivery Van',  cost:260, maxSpeed:26, accel:13, turnRate:1.6, armor:0.5,  decayMul:0.65, capacity:4, build:buildDeliveryVanMesh },
   musclecar:  { name:'🏁 Muscle Car',    cost:320, maxSpeed:36, accel:22, turnRate:1.5, armor:1.2,  decayMul:1.1,  capacity:1, build:buildMuscleCarMesh },
-  helicopter: { name:'🚁 Pizza Chopper', cost:550, maxSpeed:88.2, accel:45, turnRate:2.2, armor:0.6,  decayMul:0.55, capacity:3, build:buildPlayerHelicopterMesh, isAircraft:true }
+  helicopter: { name:'🚁 Pizza Chopper', cost:550, maxSpeed:88.2, accel:45, turnRate:2.2, armor:0.6,  decayMul:0.55, capacity:3, build:buildPlayerHelicopterMesh, isAircraft:true },
+  // Emergency-duty rigs: not for sale, only driven during a 🚨 shift.
+  ambulance:  { name:'🚑 Ambulance',     cost:0,   maxSpeed:24, accel:15, turnRate:1.9, armor:0.6,  decayMul:1.0,  capacity:0, hidden:true, duty:true, build:buildAmbulancePlayerMesh },
+  firetruck:  { name:'🚒 Fire Engine',   cost:0,   maxSpeed:21, accel:11, turnRate:1.6, armor:0.45, decayMul:1.0,  capacity:0, hidden:true, duty:true, build:buildFireTruckPlayerMesh }
 };
-function currentCapacity(){ return vehicleDefs[state.currentVehicle].capacity; }
+function _dutyRig(b){
+  if(b.driver && b.driver.parent) b.driver.parent.remove(b.driver);   // the player's own driver takes the seat
+  b.pizzaBox = new THREE.Object3D(); b.pizzaBox.visible = false; b.mesh.add(b.pizzaBox);   // stand-in so pizza code has something to toggle
+  b.load = null;
+  return b;
+}
+function buildAmbulancePlayerMesh(){ return _dutyRig(buildAmbulanceMesh()); }
+function buildFireTruckPlayerMesh(){ return _dutyRig(buildFireTruckMesh()); }
+function currentCapacity(){ return vehicleDefs[state.currentVehicle].capacity + state.upgrades.bag.level; }
 
 // ----- Decals -----
 // A small flag-style plate mounted beside the pizza box rack (a spot every
@@ -7243,6 +8308,28 @@ function makeDecalTexture(type){
 }
 // Decals sit on the body: sides, front, back and roof, each decal in its own spot
 // so all five can be on at once. Positions come from the built mesh's bounds.
+function attachHeliDecals(){
+  const on = DECAL_DEFS.filter(d=>state.ownedDecals[d.id] && state.equippedDecals[d.id]);
+  const grp = new THREE.Group();
+  const P2 = Math.PI/2;
+  on.forEach(d=>{
+    const mat = new THREE.MeshBasicMaterial({ map:makeDecalTexture(d.id), transparent:true, side:THREE.DoubleSide,
+      depthWrite:false, polygonOffset:true, polygonOffsetFactor:-2, polygonOffsetUnits:-2 });
+    const spots = [];   // {pw,ph,x,y,z,ry,rx,rz}
+    if(d.slot==='left'){ const z=0.5; spots.push({pw:0.8,ph:0.5,x:-(heliSideX(z)+0.012),y:1.4,z,ry:-P2}); }
+    else if(d.slot==='right'){ const z=0.7; spots.push({pw:0.55,ph:0.35,x:heliSideX(z)+0.012,y:1.5,z,ry:P2}); }   // right side keeps clear of the cargo hatch
+    else if(d.slot==='roof'){ const z=0.5; spots.push({pw:0.5,ph:0.9,x:0,y:1.35+heliBodyR(z)*0.991+0.01,z,rx:-P2,rz:Math.PI}); }
+    else if(d.slot==='rear'){ [1,-1].forEach(sg=>spots.push({pw:0.5,ph:0.34,x:sg*0.058,y:1.92,z:-4.35,ry:sg*P2})); }   // tail fin, both sides
+    else { [1,-1].forEach(sg=>spots.push({pw:0.62,ph:0.3,x:sg*0.2,y:1.45,z:-2.3,ry:sg*P2})); }                         // tail boom, both sides
+    spots.forEach(sp=>{
+      const plate = new THREE.Mesh(new THREE.PlaneGeometry(sp.pw,sp.ph), mat);
+      plate.position.set(sp.x,sp.y,sp.z); plate.rotation.set(sp.rx||0, sp.ry||0, sp.rz||0); plate.renderOrder = 5;
+      grp.add(plate);
+    });
+  });
+  player.mesh.add(grp);
+  player.decalGroup = grp;
+}
 function attachDecal(){
   if(player.decalGroup){
     player.mesh.remove(player.decalGroup);
@@ -7251,6 +8338,7 @@ function attachDecal(){
   }
   const on = DECAL_DEFS.filter(d=>state.ownedDecals[d.id] && state.equippedDecals[d.id]);
   if(!on.length || !player.mesh) return;
+  if(player.mesh.userData && player.mesh.userData.heli){ attachHeliDecals(); return; }
   // bounds of the body only (skip wheels, pizza box, rotors), measured with the mesh at the origin
   const m = player.mesh;
   const sp=m.position.clone(), sr=m.rotation.clone(), ss=m.scale.clone();
@@ -7319,7 +8407,7 @@ function toggleDecal(id){
    each with their own chef, so nobody drives off before their pizza is in. ===== */
 let loadSeq = null; // legacy name kept for clarity; sequences now live on each actor as A.seq
 function seqLocked(A){ return !!A.seq && A.seq.phase !== 'away'; }
-function loadLocked(){ return seqLocked(player); }
+function loadLocked(){ return seqLocked(player) || !!(duty.on && duty.mission && duty.mission.lock); }
 let _chefN = 0;
 function buildChefMesh(apronHex, hatBand){
   const g = new THREE.Group();
@@ -7476,7 +8564,8 @@ function applyVehicleMesh(key){
   cancelLoadSeq();
   player.pizzaBox = built.pizzaBox;
   player.load = built.load || null;
-  trimOrdersToCapacity(def.capacity);   // a smaller vehicle can't hold the extra pizzas
+  player.ems = def.duty ? built : null;
+  trimOrdersToCapacity(def.capacity + state.upgrades.bag.level);   // a smaller vehicle can't hold the extra pizzas
   player.pizzaBox.visible = state.orders.length>0 && !player.load; // pizzas ride inside the vehicle
   player.alt = 0; // switching vehicles always starts grounded, aircraft included
   document.querySelectorAll('.heli-only').forEach(el=>{ el.style.display = def.isAircraft ? '' : 'none'; });
@@ -7537,14 +8626,10 @@ function terrainFrictionAt(x,z){
 }
 
 window.addEventListener('keydown', e=>{
-  switch(e.code){
-    case 'ArrowUp': case 'KeyW': state.keys.f=true; break;
-    case 'ArrowDown': case 'KeyS': state.keys.b=true; break;
-    case 'ArrowLeft': case 'KeyA': state.keys.l=true; break;
-    case 'ArrowRight': case 'KeyD': state.keys.r=true; break;
-    case 'Space': case 'KeyE': state.keys.u=true; e.preventDefault(); break;
-    case 'ShiftLeft': case 'ShiftRight': case 'KeyQ': state.keys.d=true; break;
-  }
+  const a = actionOf(e.code);
+  if(!a) return;
+  state.keys[a] = true;
+  if(a==='u') e.preventDefault();
 });
 /* ===== TEMP CHEAT (remove this whole block to disable): type "avipick" any time =====
    Unlocks every vehicle, upgrade and district, and adds $10,000. */
@@ -7557,7 +8642,7 @@ window.addEventListener('keydown', e=>{
     if(typed !== CODE) return;
     typed = '';
     state.money += 10000;
-    Object.keys(vehicleDefs).forEach(k=>{ state.ownedVehicles[k] = true; });
+    Object.keys(vehicleDefs).forEach(k=>{ if(!vehicleDefs[k].hidden) state.ownedVehicles[k] = true; });
     DECAL_DEFS.forEach(d=>{ state.ownedDecals[d.id] = true; });
     Object.keys(state.upgrades).forEach(k=>{ state.upgrades[k].level = state.upgrades[k].max; });
     Object.keys(state.unlocked).forEach(k=>{ if(!state.unlocked[k]) unlockDistrict(k); });
@@ -7570,14 +8655,8 @@ window.addEventListener('keydown', e=>{
 /* ===== end TEMP CHEAT ===== */
 
 window.addEventListener('keyup', e=>{
-  switch(e.code){
-    case 'ArrowUp': case 'KeyW': state.keys.f=false; break;
-    case 'ArrowDown': case 'KeyS': state.keys.b=false; break;
-    case 'ArrowLeft': case 'KeyA': state.keys.l=false; break;
-    case 'ArrowRight': case 'KeyD': state.keys.r=false; break;
-    case 'Space': case 'KeyE': state.keys.u=false; break;
-    case 'ShiftLeft': case 'ShiftRight': case 'KeyQ': state.keys.d=false; break;
-  }
+  const a = actionOf(e.code);
+  if(a) state.keys[a] = false;
 });
 
 function bindTouch(id, key){
@@ -7668,6 +8747,11 @@ function pickDestination(excludeBuildings){
 // Fills up to the current vehicle's capacity in one visit — a delivery
 // van pulling in loads up to 4 pizzas at once rather than making the
 // player shuttle back and forth for each one.
+function rollOrderType(){
+  if(state.deliveries<3) return 'normal';           // keep the first few simple
+  const r = Math.random();
+  return r<0.14 ? 'rush' : r<0.22 ? 'party' : r<0.30 ? 'vip' : 'normal';
+}
 function fillOrders(){
   const cap = currentCapacity();
   const already = new Set(state.orders.map(o=>o.dest));
@@ -7679,8 +8763,20 @@ function fillOrders(){
     const dropPoint = curbsideMarkerPos(dest);
     const marker = makeBeacon(dropPoint.x, dropPoint.z, 0xe3402c, '🏠', 0);
     const dist = Math.hypot(dest.x-0, dest.z-0);
-    const basePay = 6 + dist*0.16;
-    state.orders.push({ dest, dropPoint, freshness:100, basePay, marker });
+    let basePay = 6 + dist*0.16;
+    const order = { dest, dropPoint, freshness:100, basePay, marker, type:'normal', icon:'🏠' };
+    const type = rollOrderType();
+    if(type!=='normal'){
+      scene.remove(marker);
+      order.type = type;
+      if(type==='rush'){ order.icon = '⚡'; order.rushT = 28 + dist/10; order.basePay = basePay*1.1; }
+      else if(type==='party'){ order.icon = '🎉'; order.weight = 3; order.decayMul = 1.35; order.basePay = basePay*2.6; }
+      else if(type==='vip'){ order.icon = '⭐'; order.dmg0 = state.damage; order.basePay = basePay*1.5; }
+      const col = type==='rush' ? 0xffb300 : type==='party' ? 0xb44bff : 0xffd700;
+      order.marker = makeBeacon(dropPoint.x, dropPoint.z, col, order.icon, 0);
+      toast(type==='rush' ? '⚡ RUSH order! Deliver in time for a big tip.' : type==='party' ? '🎉 Party order — big pay, but the boxes cool faster.' : '⭐ VIP customer — deliver fresh and without a scratch for a tip.', 'good');
+    }
+    state.orders.push(order);
     added++;
   }
   if(added===0){
@@ -7706,22 +8802,72 @@ function districtLabel(d){
 // Returns the active order that most needs attention right now (lowest
 // freshness) — this is what the guide arrow, compass, and freshness bar
 // all track, so they stay pointed at the same thing.
+// Stops are ordered into the shortest overall trip from where you are (grid/Manhattan distance, since
+// the streets are a grid), instead of by whichever pizza is coldest. Up to 7 orders are solved exactly;
+// beyond that it falls back to nearest-neighbour. The plan refreshes as you drive.
+let _plan = [], _planKey = '', _planT = 0;
+function planStops(){
+  const os = state.orders;
+  if(!os.length){ _plan = []; _planKey = ''; return _plan; }
+  const key = os.map(o=>o.dropPoint.x+','+o.dropPoint.z).join('|');
+  const nowT = performance.now();
+  if(key===_planKey && nowT-_planT<500 && _plan.length===os.length) return _plan;
+  const prevFirst = (key===_planKey && _plan.length) ? _plan[0] : null;
+  _planKey = key; _planT = nowT;
+  const d = (ax,az,bx,bz)=>Math.abs(ax-bx)+Math.abs(az-bz);
+  const n = os.length;
+  let best = null, bestCost = Infinity;
+  if(n<=7){
+    const used = new Array(n).fill(false), cur = [];
+    const rec = (x,z,cost)=>{
+      if(cost>=bestCost) return;
+      if(cur.length===n){ bestCost = cost; best = cur.slice(); return; }
+      for(let i=0;i<n;i++){
+        if(used[i]) continue;
+        const p = os[i].dropPoint;
+        // a small bias keeps the current next stop from flip-flopping between near-equal trips
+        const bias = (cur.length===0 && os[i]===prevFirst) ? -12 : 0;
+        used[i] = true; cur.push(os[i]);
+        rec(p.x,p.z,cost+d(x,z,p.x,p.z)+bias);
+        cur.pop(); used[i] = false;
+      }
+    };
+    rec(player.x,player.z,0);
+  } else {
+    best = []; const left = os.slice(); let x = player.x, z = player.z;
+    while(left.length){
+      let bi = 0, bd = Infinity;
+      left.forEach((o,i)=>{ const dd = d(x,z,o.dropPoint.x,o.dropPoint.z); if(dd<bd){ bd = dd; bi = i; } });
+      const o = left.splice(bi,1)[0]; best.push(o); x = o.dropPoint.x; z = o.dropPoint.z;
+    }
+  }
+  _plan = best || os.slice();
+  return _plan;
+}
+// "Most urgent" now means the next stop on the most direct route.
 function mostUrgentOrder(){
-  if(state.orders.length===0) return null;
-  let best = state.orders[0];
-  for(let i=1;i<state.orders.length;i++) if(state.orders[i].freshness < best.freshness) best = state.orders[i];
-  return best;
+  const p = planStops();
+  return p.length ? p[0] : null;
 }
 
 function completeOrder(order){
   const freshBonus = order.freshness>=85 ? 1.3 : 1.0;
-  const pay = order.basePay * (order.freshness/100) * freshBonus;
+  let pay = order.basePay * (order.freshness/100) * freshBonus;
+  let tipNote = '', tip = 0;
+  if(order.type==='rush' && !order.late){ tip = order.basePay*0.6; tipNote = '  ⚡ On-time tip +$'+tip.toFixed(2); }
+  else if(order.type==='vip' && state.damage >= order.dmg0-3 && order.freshness>=60){ tip = order.basePay*0.5+4; tipNote = '  ⭐ VIP tip +$'+tip.toFixed(2); }
+  pay += tip;
+  const rm = ratingTipMul(); if(rm!==1){ pay *= rm; tipNote += rm>1 ? '  (⭐ rating bonus)' : ''; }
+  let score = order.freshness>=85 ? 5 : order.freshness>=60 ? 4 : order.freshness>=35 ? 3 : 2;
+  if(order.type==='rush' && order.late) score = Math.max(1, score-2);
+  if(order.type==='vip' && tip===0) score = Math.max(1, score-1);
+  recordDelivery(order, pay, score, freshBonus>1);
   const garnish = Math.min(state.debt||0, pay);          // owed fees come out of delivery pay first
   state.debt = (state.debt||0) - garnish;
   state.money += pay - garnish;
   state.deliveries++;
   rivalRound.playerCount++;
-  toast('Delivered! +$'+(pay-garnish).toFixed(2)+(freshBonus>1?'  🔥 Hot & Fresh bonus!':'')+(garnish>0 ? '  💳 -$'+garnish.toFixed(2)+' to your tab'+(state.debt>0 ? ' ($'+state.debt.toFixed(2)+' still owed)' : ' — paid off!') : ''), 'good');
+  toast('Delivered! +$'+(pay-garnish).toFixed(2)+(freshBonus>1?'  🔥 Hot & Fresh bonus!':'')+tipNote+(garnish>0 ? '  💳 -$'+garnish.toFixed(2)+' to your tab'+(state.debt>0 ? ' ($'+state.debt.toFixed(2)+' still owed)' : ' — paid off!') : ''), 'good');
   SFX.deliver(freshBonus>1);
   if(order.marker){ scene.remove(order.marker); order.marker=null; }
   const idx = state.orders.indexOf(order);
@@ -7732,6 +8878,7 @@ function completeOrder(order){
 }
 
 function ruinOrder(order){
+  recordRuin();
   toast('A pizza went cold and was ruined! 🥶', 'bad');
   SFX.ruin();
   if(order.marker){ scene.remove(order.marker); order.marker=null; }
@@ -8079,6 +9226,7 @@ function breakdown(kind){
 }
 
 document.getElementById('breakdown-btn').addEventListener('click', ()=>{
+  if(duty.on) endDuty('breakdown');
   if(foot.on) boardVehicle();
   endDiveState(); player.alt = 0;
   { const fee = state.pendingFee||0, payNow = Math.min(fee, state.money); state.money -= payNow; state.debt = (state.debt||0) + (fee-payNow); state.pendingFee = 0; }
@@ -8117,8 +9265,10 @@ function update(dt){
     stormState.nextFlashIn -= dt;
     if(stormState.nextFlashIn<=0){
       triggerLightning();
-      stormState.nextFlashIn = 4+Math.random()*7;
+      stormState.nextFlashIn = 1.3+Math.random()*3.4;
     }
+    stormState.windPhase += dt*0.6;
+    updateStormCollapse(dt);
     if(stormState.timer<=0){ endStorm(true); }
     stats.maxSpeed *= 0.85; // harder to hold a line in the storm
   } else if(stormState.cooldownTimer>0){
@@ -8188,6 +9338,9 @@ function update(dt){
   // ----- Post-disaster repair crews: fire scars and lingering storm
   // debris both tick down on their own timers here. -----
   updateRepairCrews(dt);
+  updateCollapses(dt);
+  updateRuins(dt);
+  updateCourier(dt);
 
   // ----- AI helicopters: ambient news chopper, backup rescue chopper. -----
   updateNewsHeli(dt);
@@ -8196,26 +9349,20 @@ function update(dt){
   // Only one event's atmosphere applies at a time (mutually exclusive by
   // the trigger buttons below), so whichever still has any blend showing
   // wins; with neither active this settles back to fully clear.
-  const _sbMax = Math.max(stormState.skyBlend, zombieState.skyBlend);
-  if(_sbMax > 0.002){
-    _skyWasActive = true;
-    if(stormState.skyBlend > zombieState.skyBlend) applySkyBlend(stormState.skyBlend, STORM_SKY);
-    else applySkyBlend(zombieState.skyBlend, APOCALYPSE_SKY);
-  } else if(_skyWasActive){
-    _skyWasActive = false;
-    applySkyBlend(0, STORM_SKY);
-  }
+  if(stormState.skyBlend >= zombieState.skyBlend) applySkyBlend(stormState.skyBlend, STORM_SKY);
+  else applySkyBlend(zombieState.skyBlend, APOCALYPSE_SKY);
+  updateEnvironment(dt);
 
   updateLoadSeq(player,dt);
   const _locked = loadLocked();
   if(_locked && (state.keys.f || state.keys.b || state.keys.l || state.keys.r || state.keys.u || state.keys.d)){
     const _now = performance.now();
-    if(_now - (player._waitMsgAt||0) > 2500){ player._waitMsgAt = _now; toast('Wait for the chef to finish loading your pizza! 👨‍🍳', null); }
+    if(_now - (player._waitMsgAt||0) > 2500){ player._waitMsgAt = _now; toast(duty.on ? 'Hold still — the paramedics are loading the patient 🚑' : 'Wait for the chef to finish loading your pizza! 👨‍🍳', null); }
   }
   if(_locked)            player.speed *= Math.max(0, 1 - 6.0*dt);
   else if(state.keys.f)  player.speed += stats.accel * dt;
   else if(state.keys.b)  player.speed -= stats.accel * 0.85 * dt;
-  else                   player.speed *= Math.max(0, 1 - 2.0*dt);
+  else                   player.speed *= Math.max(0, 1 - 2.0*(1-0.55*(isAirNow()?0:env.snow))*dt);
 
   const rawFriction = terrainFrictionAt(player.x, player.z);
   player.smoothFriction += (rawFriction - player.smoothFriction) * Math.min(1, dt * 6);
@@ -8460,6 +9607,19 @@ function update(dt){
       collided = true;
     }
   }
+  for(let i=0;i<ruinBlocks.length;i++){
+    const o = ruinBlocks[i];
+    const dx = player.x-o.x, dz = player.z-o.z;
+    const rad = pRad()+o.r;
+    if(dx*dx+dz*dz < rad*rad){
+      const dist = Math.hypot(dx,dz)||0.001;
+      const nx=(dx/dist), nz=(dz/dist);
+      player.x += nx*(rad-dist); player.z += nz*(rad-dist);
+      cancelIntoWall(nx,nz);
+      if(!collided && state.invuln<=0){ applyDamage(o.dmg); state.invuln=0.5; SFX.crash(impactFrac*0.8); toast('Hit the rubble!','bad'); applyBounce(0.55); }
+      collided = true;
+    }
+  }
   if(collided) player.speed *= 0.65;
   } // end if(!isAircraft) ground-collision block
 
@@ -8535,7 +9695,7 @@ function update(dt){
       }
     }
 
-    targetSpeed = Math.min(targetSpeed, intersectionCap(c, lightPhase, dt), gateCap(c));
+    targetSpeed = Math.min(targetSpeed, intersectionCap(c, lightPhase, dt), gateCap(c), rubbleCap(c));
     if(c.pulled && !(c.nearD < 12 && c.nearD > -12)) targetSpeed = 0;     // being ticketed: stop (but never in the middle of a junction)
 
     if(jamCarStep(c,dt)) targetSpeed = 0;
@@ -8642,7 +9802,7 @@ function update(dt){
   if(player.tailRotor) player.tailRotor.rotation.z += dt*40;
 
   const landed = !dive.on && (!isAircraft || player.alt < HELI_LAND_ALT);
-  if(landed && !foot.on && state.orders.length < currentCapacity() && shopInfo && shopInfo.driveway){
+  if(!duty.on && landed && !foot.on && state.orders.length < currentCapacity() && shopInfo && shopInfo.driveway){
     const dw = shopInfo.driveway;
     const margin = 2.5; // a little slack around the driveway strip so it isn't pixel-precise
     if(Math.abs(player.x-dw.x)<=dw.hx+margin && Math.abs(player.z-dw.z)<=dw.hz+margin){ fillOrders(); }
@@ -8650,7 +9810,11 @@ function update(dt){
   // Iterate a snapshot since completing/ruining an order splices it out
   // of state.orders mid-loop.
   for(const order of state.orders.slice()){
-    order.freshness -= stats.decay*dt;
+    order.freshness -= stats.decay*dt*(order.decayMul||1);
+    if(order.rushT!=null && !order.late){
+      order.rushT -= dt;
+      if(order.rushT<=0){ order.late = true; toast('⚡ The rush order is late — the big tip is gone.', 'bad'); }
+    }
     if(order.freshness<=0){ ruinOrder(order); }
     else{
       const dp = order.dropPoint;
@@ -8658,8 +9822,9 @@ function update(dt){
       if(landed && Math.hypot(dx,dz) < 5.5){ completeOrder(order); }
     }
   }
+  updateDuty(dt);
   const urgentOrder = mostUrgentOrder();
-  const navTarget = urgentOrder ? urgentOrder.dropPoint : (foot.on ? {x:foot.vx,z:foot.vz} : (shopInfo && shopInfo.driveway ? shopInfo.driveway : shopInfo));
+  const navTarget = duty.on ? dutyNavTarget() : urgentOrder ? urgentOrder.dropPoint : (foot.on ? {x:foot.vx,z:foot.vz} : (shopInfo && shopInfo.driveway ? shopInfo.driveway : shopInfo));
   if(navTarget) updateOrderUI(navTarget, urgentOrder);
 
   // Camera and guide arrow ride the player's actual height (ground level,
@@ -8709,6 +9874,16 @@ function hudText(id, v){ v = String(v); if(_hudCache[id] !== v){ _hudCache[id] =
 function hudStyle(id, prop, v){ const k = id+'.'+prop; if(_hudCache[k] !== v){ _hudCache[k] = v; hudEl(id).style[prop] = v; } }
 
 function updateOrderUI(target, order){
+  let extra = '', col = '#ffd23d';
+  if(order){
+    if(order.type==='rush') extra = order.late ? '⚡ RUSH — late, no tip' : '⚡ RUSH '+Math.max(0,Math.ceil(order.rushT))+'s — tip if on time';
+    else if(order.type==='party') extra = '🎉 Party order — big pay, cools fast';
+    else if(order.type==='vip') extra = '⭐ VIP — fresh & no damage = tip';
+    if(order.late) col = '#ff8a7a';
+  }
+  hudStyle('order-extra','display', extra ? 'block' : 'none');
+  hudText('order-extra', extra);
+  hudStyle('order-extra','color', col);
   if(order){
     hudStyle('fresh-fill','width', (Math.round(Math.max(0,order.freshness)*2)/2)+'%');
     hudStyle('fresh-fill','background', order.freshness>50?'#f4c24d':'#e3402c');
@@ -8739,11 +9914,14 @@ function worldToNode(wx,wz){
 // while a storm is actually active (stormDebris is empty otherwise, so the
 // check would always be free, but the explicit guard keeps intent clear).
 function debrisBlocksSegment(x1,z1,x2,z2){
-  if(!stormDebris.length) return false;
+  if(!stormDebris.length && !ruinBlocks.length) return false;
   const MARGIN=3; // keep intersections themselves clear so adjoining edges aren't affected
   const vertical = (x1===x2);
-  for(let i=0;i<stormDebris.length;i++){
-    const d=stormDebris[i];
+  const _lists = [];
+  if(stormState.active && stormDebris.length) _lists.push(stormDebris);
+  if(ruinBlocks.length) _lists.push(ruinBlocks);
+  for(const _l of _lists) for(let i=0;i<_l.length;i++){
+    const d=_l[i];
     if(vertical){
       if(Math.abs(d.x-x1) < ROAD_W*0.5 && d.z>Math.min(z1,z2)+MARGIN && d.z<Math.max(z1,z2)-MARGIN) return true;
     } else {
@@ -8767,12 +9945,11 @@ function hSegPassable(c,r){
       break;
     }
   }
-  if(stormState.active && debrisBlocksSegment(xL,zr,xR,zr)) return false;
+  if(debrisBlocksSegment(xL,zr,xR,zr)) return false;
   return true;
 }
 
 function vSegPassable(c,r){
-  if(!stormState.active) return true;
   const x=nodeX(c), zB=nodeZ(r), zT=nodeZ(r+1);
   return !debrisBlocksSegment(x,zB,x,zT);
 }
@@ -9194,6 +10371,7 @@ function drawMinimap(){
   }
 
   drawRailMinimap();
+  drawRuinMinimap();
 
   const shopMx=mapX(0), shopMz=mapZ(0);
   mctx.fillStyle='#0f9d58';
@@ -9209,7 +10387,7 @@ function drawMinimap(){
 
   activeFires.forEach(fire=>{
     const fx=mapX(fire.x), fz=mapZ(fire.z);
-    mctx.fillStyle='#ff5a1f';
+    mctx.fillStyle = settings.cbMap ? '#D55E00' : '#ff5a1f'; if(settings.cbMap){ mctx.strokeStyle='#fff'; mctx.lineWidth=1.2; }
     mctx.beginPath();
     mctx.arc(fx, fz-2, 4.5, 0, Math.PI*2);
     mctx.fill();
@@ -9219,13 +10397,21 @@ function drawMinimap(){
 
   activeEmergencies.forEach(e=>{
     const ex=mapX(e.x), ez=mapZ(e.z);
-    mctx.fillStyle='#3d96ff';
+    mctx.fillStyle = settings.cbMap ? '#56B4E9' : '#3d96ff';
     mctx.beginPath();
     mctx.arc(ex, ez-2, 4.5, 0, Math.PI*2);
     mctx.fill();
     mctx.font='6px sans-serif'; mctx.textAlign='center'; mctx.textBaseline='middle';
     mctx.fillText('🚨', ex, ez-2);
   });
+
+  if(duty.on && duty.mission && duty.mission.phase==='toHosp'){
+    const hx2=mapX(duty.mission.target.x), hz2=mapZ(duty.mission.target.z);
+    mctx.fillStyle='#2ecc71';
+    mctx.beginPath(); mctx.arc(hx2, hz2-2, 5, 0, Math.PI*2); mctx.fill();
+    mctx.font='6px sans-serif'; mctx.textAlign='center'; mctx.textBaseline='middle';
+    mctx.fillText('🏥', hx2, hz2-2);
+  }
 
   if(wantedState.active && wantedState.chaser){
     const cx2=mapX(wantedState.chaser.x), cz2=mapZ(wantedState.chaser.z);
@@ -9250,7 +10436,8 @@ function drawMinimap(){
   state.orders.forEach(order=>{
     const dpx=mapX(order.dropPoint.x), dpz=mapZ(order.dropPoint.z);
     const isUrgent = order===mostUrgentOrder();
-    mctx.fillStyle='#ea4335';
+    const stopNo = state.orders.length>1 ? planStops().indexOf(order)+1 : 0;
+    mctx.fillStyle = settings.cbMap ? '#E69F00' : '#ea4335';
     mctx.beginPath();
     mctx.arc(dpx, dpz-2, isUrgent?5:4, 0, Math.PI*2);
     mctx.fill();
@@ -9259,7 +10446,13 @@ function drawMinimap(){
     mctx.ellipse(dpx, dpz+4, 3, 1.2, 0, 0, Math.PI*2);
     mctx.fill();
     mctx.fillStyle='#fff'; mctx.font='6px sans-serif'; mctx.textAlign='center'; mctx.textBaseline='middle';
-    mctx.fillText('🏠', dpx, dpz-2);
+    mctx.fillText(order.icon||'🏠', dpx, dpz-2);
+    if(stopNo>0){
+      mctx.fillStyle='#fff'; mctx.strokeStyle='#ea4335'; mctx.lineWidth=1;
+      mctx.beginPath(); mctx.arc(dpx+5, dpz-7, 3.4, 0, Math.PI*2); mctx.fill(); mctx.stroke();
+      mctx.fillStyle='#b3261e'; mctx.font='bold 5.5px sans-serif'; mctx.textAlign='center'; mctx.textBaseline='middle';
+      mctx.fillText(String(stopNo), dpx+5, dpz-7);
+    }
     if(isUrgent){
       mctx.strokeStyle='rgba(234,67,53,0.45)'; mctx.lineWidth=1.5;
       mctx.beginPath(); mctx.arc(dpx,dpz-2,7+Math.sin(Date.now()*0.004)*1.5,0,Math.PI*2); mctx.stroke();
@@ -9299,6 +10492,7 @@ function drawMinimap(){
 
 function updateHUD(){
   hudText('money-text', '$'+state.money.toFixed(2));
+  hudText('rating-text', customerRating()==null ? '' : '⭐ '+customerRating().toFixed(1));
   hudStyle('debt-row','display', (state.debt||0)>0.005 ? 'block' : 'none');
   hudText('debt-text', '$'+(state.debt||0).toFixed(2));
   hudText('speed-num', Math.round(Math.abs(player.speed)*3.4));
@@ -9321,6 +10515,7 @@ function animate(){
   // Real time, capped at 0.1 s per frame. (It used to be capped at 0.033 s, so on any machine running
   // under 30 fps the whole game — every timer included — ran slower than the clock on the wall.)
   const dt = Math.min(0.1, clock.getDelta());
+  pollGamepad();
   if(state.running) update(dt);
   SFX.update(dt);
   updateStaticCulling();
@@ -9332,7 +10527,9 @@ const upgradeMeta = {
   engine:{ name:'⚙️ Engine Tune', desc:'Higher top speed & acceleration' },
   handling:{ name:'🛞 Handling Kit', desc:'Sharper turns & less crash damage' },
   insulation:{ name:'🧊 Insulated Bag', desc:'Pizzas stay hot a bit longer' },
-  chef:{ name:'👨‍🍳 Faster Chef', desc:'The chef walks, loads and finishes quicker' }
+  chef:{ name:'👨‍🍳 Faster Chef', desc:'The chef walks, loads and finishes quicker' },
+  bag:{ name:'🎒 Extra Pizza Rack', desc:'Carry +1 pizza per level, on any vehicle' },
+  courier:{ name:'🚲 Hired Courier', desc:'A courier delivers pizzas for you while you play — passive income, faster per level' }
 };
 
 function renderShop(){
@@ -9386,11 +10583,279 @@ function renderShop(){
   });
 }
 
+/* =========================================================
+   EMERGENCY DUTY — drive the ambulance or fire engine on missions
+   (reuses the AI crews' paramedic sequence, fires and hospital)
+========================================================= */
+function dutyNavTarget(){
+  const M = duty.mission;
+  if(M) return M.target;
+  return duty.kind==='amb' ? hospitalInfo.dispatch : firehouseInfo.dispatch;
+}
+function dutyLine(t){
+  if(duty._line===t) return;
+  duty._line = t;
+  document.getElementById('order-line').textContent = t;
+}
+function dutyMakePA(){
+  const pa = { doorOpen:0, emergency:null, crew:null };
+  Object.defineProperty(pa,'x',{ get:()=>player.x });
+  Object.defineProperty(pa,'z',{ get:()=>player.z });
+  Object.defineProperty(pa,'angle',{ get:()=>player.angle });
+  Object.defineProperty(pa,'driver',{ get:()=>player.driver });
+  Object.defineProperty(pa,'doors',{ get:()=>player.ems ? player.ems.doors : [] });
+  Object.defineProperty(pa,'recess',{ get:()=>player.ems && player.ems.recess ? player.ems.recess : { visible:false } });
+  return pa;
+}
+function dutyPickBuilding(excl){
+  const ok = buildings.filter(b=>!b.isShop && !b.isFirehouse && !b.isHospital && !b.isPoliceStation && !b.isBank && !b.underRepair && !excl.some(e=>e.building===b));
+  if(!ok.length) return null;
+  const mid = ok.filter(b=>{ const d = Math.hypot(b.x-player.x, b.z-player.z); return d>90 && d<420; });
+  const pool = mid.length ? mid : ok;
+  return pool[Math.floor(Math.random()*pool.length)];
+}
+function dutyNewCall(){
+  const pa = duty.pa;
+  let M = null;
+  if(duty.kind==='amb'){
+    let e = activeEmergencies.find(x=>!x.ambulance);
+    if(!e){
+      if(activeEmergencies.length >= MAX_ACTIVE_EMERGENCIES) return false;
+      const b = dutyPickBuilding(activeEmergencies); if(!b) return false;
+      e = startEmergencyAt(b, { player:pa });
+    }
+    e.ambulance = pa;
+    const tp = e.point || curbsideMarkerPos(e.building);
+    const target = { x:tp.x, z:tp.z };
+    const dist = Math.hypot(target.x-player.x, target.z-player.z);
+    M = { kind:'amb', phase:'toScene', e, target, dist0:dist, left:35+dist/7, t:0, lock:false, pa,
+          where: e.building ? districtOf(e.building.ix)+' district' : 'across town',
+          marker: makeBeacon(target.x, target.z, 0x3d96ff, '🚨', 0) };
+  } else {
+    let f = activeFires.find(x=>!x.truck);
+    if(!f){
+      if(activeFires.length >= MAX_ACTIVE_FIRES) return false;
+      const b = dutyPickBuilding(activeFires); if(!b) return false;
+      f = startFireAt(b, { player:pa });
+    }
+    f.truck = pa;
+    const tp = curbsideMarkerPos(f.building);
+    const target = { x:tp.x, z:tp.z };
+    const dist = Math.hypot(target.x-player.x, target.z-player.z);
+    M = { kind:'fire', phase:'toFire', fire:f, target, dist0:dist, left:40+dist/7, t:0, lock:false, pa,
+          where: districtOf(f.building.ix)+' district',
+          marker: makeBeacon(target.x, target.z, 0xff6a1f, '🔥', 0) };
+  }
+  duty.mission = M;
+  duty.sirenT = 0;
+  return true;
+}
+function dutyClearMission(release){
+  const M = duty.mission; if(!M) return;
+  if(M.marker){ scene.remove(M.marker); M.marker = null; }
+  if(M.kind==='amb'){
+    if(M.phase==='crew'){ finishCrew(M.pa); M.pa.emergency = null; }
+    if(release && M.e && activeEmergencies.indexOf(M.e)!==-1){ M.e.ambulance = null; dispatchAmbulanceTo(M.e); }
+  } else if(release && M.fire && activeFires.indexOf(M.fire)!==-1){
+    M.fire.truck = null; dispatchTruckTo(M.fire);
+  }
+  duty.mission = null;
+}
+function dutyPay(amount, label){
+  const garnish = Math.min(state.debt||0, amount);
+  state.debt = (state.debt||0) - garnish;
+  state.money += amount - garnish;
+  duty.earned += amount; duty.count++;
+  toast(label+' +$'+(amount-garnish).toFixed(2)+(garnish>0 ? '  💳 -$'+garnish.toFixed(2)+' to your tab' : ''), 'good');
+  SFX.deliver(true);
+  saveProgress();
+}
+function dutyFail(msg){
+  dutyClearMission(true);
+  duty.nextCallIn = 5;
+  toast(msg, 'bad');
+}
+function updateDuty(dt){
+  if(!duty.on) return;
+  stepParticles(duty.water, dt);
+  const em = player.ems, M = duty.mission;
+  if(em){
+    const blink = Math.sin(performance.now()*0.012)>0, act = !!M;
+    if(em.beaconR && em.beaconB){
+      em.beaconR.material.emissiveIntensity = act ? (blink?1.2:0.2) : 0.4;
+      em.beaconB.material.emissiveIntensity = act ? (blink?0.2:1.2) : 0.4;
+    } else if(em.beacon){
+      em.beacon.material.emissiveIntensity = act ? (blink?1.4:0.2) : 0.4;
+    }
+  }
+  if(!M){
+    dutyLine('🚨 On duty — standing by for a call…');
+    duty.nextCallIn -= dt;
+    if(duty.nextCallIn<=0){ if(!dutyNewCall()) duty.nextCallIn = 3; }
+    return;
+  }
+  M.t += dt;
+  if(M.marker){
+    M.marker.userData.bob += dt*2;
+    M.marker.userData.sprite.position.y = M.marker.userData.baseY + Math.sin(M.marker.userData.bob)*0.4;
+  }
+  duty.sirenT -= dt;
+  if(!M.lock && duty.sirenT<=0){ duty.sirenT = 1.5; if(SFX.siren) SFX.siren(); }
+  const dist = Math.hypot(player.x-M.target.x, player.z-M.target.z);
+  const slow = Math.abs(player.speed) < 5 && !isAirNow();
+
+  if(M.kind==='amb'){
+    if(M.phase==='toScene'){
+      M.left -= dt;
+      dutyLine('🚑 Medical call — '+M.where+' — '+Math.max(0,Math.ceil(M.left))+'s');
+      if(activeEmergencies.indexOf(M.e)===-1){ dutyFail('The call was cancelled.'); return; }
+      if(M.left<=0){ dutyFail('⏱️ Too slow — the call was passed to another crew.'); return; }
+      if(dist<7.5 && slow){
+        M.phase = 'crew'; M.lock = true;
+        M.armBonus = Math.min(10, M.left*0.15);
+        M.pa.emergency = M.e;
+        initCrew(M.pa);
+        toast('🚑 Paramedics are going in — hold still', null);
+      }
+    } else if(M.phase==='crew'){
+      dutyLine('🚑 Paramedics are loading the patient — hold still');
+      if(updateCrew(M.pa, dt)){
+        finishCrew(M.pa); M.pa.emergency = null; M.lock = false;
+        if(M.marker){ scene.remove(M.marker); }
+        const hp = hospitalInfo.dispatch;
+        M.target = { x:hp.x, z:hp.z };
+        const hd = Math.hypot(M.target.x-player.x, M.target.z-player.z);
+        M.bonusT = 20+hd/8;
+        M.marker = makeBeacon(M.target.x, M.target.z, 0x2ecc71, '🏥', 0);
+        M.phase = 'toHosp';
+        toast('🚑 Patient on board — rush to County General!', null);
+      }
+    } else {
+      M.bonusT -= dt;
+      dutyLine('🏥 Rush to County General — bonus '+Math.max(0,Math.ceil(M.bonusT))+'s');
+      if(dist<8 && slow){
+        const pay = 28 + Math.min(20, M.dist0/15) + (M.armBonus||0) + Math.min(15, Math.max(0,M.bonusT)*0.4);
+        const bonus = M.bonusT>0 ? '  ⚡ Speed bonus' : '';
+        dutyClearMission(false);
+        dutyPay(pay, '🏥 Patient delivered!'+bonus);
+        duty.nextCallIn = 4;
+      }
+    }
+  } else {
+    const f = M.fire;
+    const fd = Math.hypot(player.x-f.x, player.z-f.z);
+    if(M.phase==='toFire'){
+      M.left -= dt;
+      dutyLine('🔥 Fire call — '+M.where+' — '+Math.max(0,Math.ceil(M.left))+'s');
+      if(activeFires.indexOf(f)===-1){ dutyFail('The fire was already out.'); return; }
+      if(M.left<=0){ dutyFail('⏱️ Too slow — the fire was passed to another crew.'); return; }
+      if((dist<14 || fd<28) && Math.abs(player.speed)<6 && !isAirNow()){
+        M.phase = 'spray'; M.armBonus = Math.min(15, M.left*0.2);
+        toast('🚒 In position — hose on!', null);
+      }
+    } else {
+      const inRange = (dist<16 || fd<30) && Math.abs(player.speed)<7;
+      if(f.intensity<=0 || activeFires.indexOf(f)===-1){
+        const pay = 38 + Math.min(15, M.dist0/20) + (M.armBonus||0);
+        dutyClearMission(false);
+        dutyPay(pay, '🚒 Fire out!');
+        duty.nextCallIn = 4;
+        return;
+      }
+      if(!inRange){
+        dutyLine('🔥 Stay within hose range and hold still');
+      } else if(f.phase!=='burning'){
+        dutyLine('💨 Smoke pouring out — flames about to break through');
+      } else {
+        f.intensity -= dt/8;
+        dutyLine('🚒 Hosing the blaze — '+Math.max(0,Math.round(f.intensity*100))+'% left');
+        const a = player.angle, ny = terrainHeightAt(player.x,player.z)+2.4;
+        const nx = player.x+Math.sin(a)*3.4, nz = player.z+Math.cos(a)*3.4, life = 0.55;
+        for(let k=0;k<2;k++){
+          emitParticle(duty.water, duty.waterGroup, nx,ny,nz, (f.x-nx)/life, (terrainHeightAt(f.x,f.z)+2.5-ny)/life+2, (f.z-nz)/life, life, 0.55, 1.2, 0.85, 0x8fd0ff);
+        }
+      }
+    }
+  }
+}
+function startDuty(kind){
+  if(duty.on) return;
+  if((player.alt||0) >= 1.5 || dive.on){ toast('Land first — then clock in 🚨', 'bad'); return; }
+  if(state.orders.length){
+    state.orders.forEach(o=>{ if(o.marker){ scene.remove(o.marker); o.marker = null; } });
+    state.orders = [];
+    toast('🍕 Your pizza orders were cancelled for the shift', 'bad');
+  }
+  duty.on = true; duty.kind = kind; duty.prev = state.currentVehicle; duty.earned = 0; duty.count = 0;
+  duty.mission = null; duty.nextCallIn = 2; duty._line = '';
+  duty.pa = dutyMakePA();
+  duty.water = makeParticleSet(getSmokeTex, false, 60);
+  duty.waterGroup = new THREE.Group(); scene.add(duty.waterGroup);
+  state.currentVehicle = kind==='amb' ? 'ambulance' : 'firetruck';
+  applyVehicleMesh(state.currentVehicle);
+  const st = kind==='amb' ? hospitalInfo.dispatch : firehouseInfo.dispatch;
+  player.x = st.x; player.z = st.z; player.angle = -Math.PI/2; player.speed = 0; player.steerInput = 0;
+  camState._init = false;
+  document.getElementById('fresh-track').style.display = 'none';
+  toast(kind==='amb' ? '🚑 Shift started — wait for a call, then follow the beacon' : '🚒 Shift started — wait for a call, then follow the beacon', 'good');
+  if(SFX.engineStart) SFX.engineStart();
+  saveProgress();
+}
+function endDuty(reason){
+  if(!duty.on) return;
+  dutyClearMission(true);
+  if(duty.waterGroup){ scene.remove(duty.waterGroup); duty.waterGroup = null; }
+  duty.on = false;
+  const prev = duty.prev || 'scooter';
+  state.currentVehicle = prev;
+  applyVehicleMesh(prev);
+  player.x = SHOP_DRIVEWAY_X; player.z = SHOP_DRIVEWAY_Z; player.angle = -Math.PI/2; player.speed = 0; player.steerInput = 0;
+  camState._init = false;
+  resetOrderUI();
+  duty._line = '';
+  toast((reason==='breakdown' ? '🔧 Rig towed — shift over. ' : '🚨 Shift over. ')+duty.count+' call'+(duty.count===1?'':'s')+' · $'+duty.earned.toFixed(2)+' earned', 'good');
+  saveProgress();
+  updateHUD();
+}
+function renderDuty(){
+  const list = document.getElementById('duty-list');
+  list.innerHTML = '';
+  document.getElementById('duty-stat').textContent = duty.on ? ('this shift: '+duty.count+' call'+(duty.count===1?'':'s')+' · $'+duty.earned.toFixed(2)) : 'no shift running';
+  [
+    { k:'amb',  icon:'🚑', name:'Ambulance Shift',   desc:'Answer medical calls: collect the patient with the paramedics, then race to County General. About $30–70 a call.' },
+    { k:'fire', icon:'🚒', name:'Fire Engine Shift', desc:'Reach burning buildings and hose them down from the street. About $40–70 a call.' }
+  ].forEach(o=>{
+    const active = duty.on && duty.kind===o.k;
+    const row = document.createElement('div');
+    row.className = 'shop-row';
+    row.innerHTML = '<div class="shop-info"><div class="shop-name">'+o.icon+' '+o.name+'</div><div class="shop-desc">'+o.desc+'</div></div>'+
+      (active ? '<button class="btn" data-duty-end="1">END SHIFT</button>' : '<button class="btn '+(duty.on?'':'basil')+'" '+(duty.on?'disabled':'')+' data-duty="'+o.k+'">'+(duty.on?'ON SHIFT':'START')+'</button>');
+    list.appendChild(row);
+  });
+  list.querySelectorAll('button[data-duty]').forEach(btn=>btn.addEventListener('click', ()=>{
+    closeDuty(); startDuty(btn.getAttribute('data-duty')); updateHUD();
+  }));
+  list.querySelectorAll('button[data-duty-end]').forEach(btn=>btn.addEventListener('click', ()=>{
+    closeDuty(); endDuty('manual');
+  }));
+}
+function closeDuty(){
+  document.getElementById('duty-overlay').classList.add('hidden');
+  state.paused = false;
+}
+document.getElementById('duty-btn').addEventListener('click', ()=>{
+  state.paused = true;
+  renderDuty();
+  document.getElementById('duty-overlay').classList.remove('hidden');
+});
+document.getElementById('duty-close').addEventListener('click', closeDuty);
+
 function renderVehicles(){
   document.getElementById('shop-money').textContent = '$'+state.money.toFixed(2);
   const list = document.getElementById('vehicle-list');
   list.innerHTML = '';
   Object.keys(vehicleDefs).forEach(key=>{
+    if(vehicleDefs[key].hidden) return;
     const v = vehicleDefs[key];
     const owned = state.ownedVehicles[key];
     const selected = state.currentVehicle===key;
@@ -9679,30 +11144,285 @@ document.getElementById('districts-close').addEventListener('click', ()=>{
   state.paused = false;
 });
 
-const STORM_COST = 60;
-document.getElementById('storm-btn').addEventListener('click', ()=>{
-  if(stormState.active){ toast('A storm is already raging!', 'bad'); return; }
-  if(zombieState.active){ toast('Deal with the apocalypse first!', 'bad'); return; }
-  if(stormState.cooldownTimer>0){ toast('Storm system recharging — '+Math.ceil(stormState.cooldownTimer)+'s left', 'bad'); return; }
-  if(state.money < STORM_COST){ toast('Need $'+STORM_COST.toFixed(2)+' to call in a storm', 'bad'); return; }
-  state.money -= STORM_COST;
-  startStorm();
+/* =========================================================
+   CUSTOMER RATING, STATS, DAILY GOALS, HIRED COURIER
+========================================================= */
+const gstats = { delivered:0, pizzas:0, hot:0, ruined:0, rush:0, rushOnTime:0, vip:0, vipTips:0, party:0, earned:0, bestStreak:0, streak:0, courier:0, ratings:[] };
+const daily = { date:'', goals:[] };
+let _statsSlot = null;
+const GOAL_DEFS = [
+  { id:'deliver', key:'delivered', text:n=>`Deliver ${n} orders`,                    n:[5,7,9,12],  reward:n=>Math.round(n*3.5) },
+  { id:'hot',     key:'hot',       text:n=>`Deliver ${n} pizzas piping hot (85%+)`,  n:[3,4,5,6],   reward:n=>Math.round(n*6) },
+  { id:'earn',    key:'earned',    text:n=>`Earn $${n} from deliveries`,             n:[40,60,90,120], reward:n=>Math.round(n*0.35) },
+  { id:'rush',    key:'rushOnTime',text:n=>`Beat the clock on ${n} rush order${n>1?'s':''}`, n:[1,2,3], reward:n=>n*14 },
+  { id:'vip',     key:'vipTips',   text:n=>`Earn ${n} VIP tip${n>1?'s':''}`,         n:[1,2],       reward:n=>n*18 },
+  { id:'party',   key:'party',     text:n=>`Deliver ${n} party order${n>1?'s':''}`,  n:[1,2],       reward:n=>n*16 }
+];
+function _statsKey(){ return 'pizza-rush-stats-'+ACTIVE_SLOT; }
+let _todayC = '', _todayT = 0;
+function _today(){
+  const n = performance.now(); if(_todayC && n-_todayT<20000) return _todayC;
+  _todayT = n;
+  try{ _todayC = new Date().toLocaleDateString('en-CA'); }catch(e){ _todayC = new Date().toISOString().slice(0,10); }
+  return _todayC;
+}
+function _hash(str){ let h = 2166136261; for(let i=0;i<str.length;i++){ h ^= str.charCodeAt(i); h = Math.imul(h,16777619); } return h>>>0; }
+function makeDailyGoals(date){
+  let seed = _hash(date+ACTIVE_SLOT);
+  const rnd = ()=>{ seed = (Math.imul(seed,1664525)+1013904223)>>>0; return seed/4294967296; };
+  const pool = GOAL_DEFS.slice(), goals = [];
+  for(let i=0;i<3;i++){
+    const d = pool.splice(Math.floor(rnd()*pool.length),1)[0];
+    const n = d.n[Math.floor(rnd()*d.n.length)];
+    goals.push({ id:d.id, n, base:gstats[d.key]||0, done:false });
+  }
+  return goals;
+}
+function ensureStats(){
+  if(_statsSlot===ACTIVE_SLOT && daily.date===_today()) return;
+  if(_statsSlot!==ACTIVE_SLOT){
+    _statsSlot = ACTIVE_SLOT;
+    Object.keys(gstats).forEach(k=>{ gstats[k] = Array.isArray(gstats[k]) ? [] : 0; });
+    daily.date = ''; daily.goals = [];
+    try{
+      const sv = JSON.parse(localStorage.getItem(_statsKey())||'null');
+      if(sv){
+        Object.keys(gstats).forEach(k=>{ if(sv.g && sv.g[k]!=null) gstats[k] = sv.g[k]; });
+        if(sv.daily){ daily.date = sv.daily.date||''; daily.goals = sv.daily.goals||[]; }
+      }
+    }catch(e){}
+  }
+  if(daily.date!==_today()){ daily.date = _today(); daily.goals = makeDailyGoals(daily.date); saveStats(); }
+}
+function saveStats(){ try{ localStorage.setItem(_statsKey(), JSON.stringify({ g:gstats, daily })); }catch(e){} }
+function customerRating(){
+  ensureStats();
+  const r = gstats.ratings; if(!r.length) return null;
+  return r.reduce((a,b)=>a+b,0)/r.length;
+}
+function ratingTipMul(){ const r = customerRating(); if(r==null) return 1; return r>=4.5 ? 1.08 : r>=4 ? 1.04 : r<2.5 ? 0.95 : 1; }
+function pushRating(score){ gstats.ratings.push(score); if(gstats.ratings.length>20) gstats.ratings.shift(); }
+function checkGoals(){
+  daily.goals.forEach(g=>{
+    if(g.done) return;
+    const d = GOAL_DEFS.find(x=>x.id===g.id);
+    if((gstats[d.key]||0)-g.base >= g.n){
+      g.done = true;
+      const reward = d.reward(g.n);
+      state.money += reward;
+      toast('📅 Daily goal complete: '+d.text(g.n)+' — +$'+reward, 'good');
+      SFX.reward();
+      saveProgress();
+    }
+  });
+}
+function recordDelivery(order, pay, score, hot){
+  ensureStats();
+  gstats.delivered++; gstats.pizzas += (order.weight||1); gstats.earned += pay;
+  if(hot) gstats.hot++;
+  gstats.streak++; gstats.bestStreak = Math.max(gstats.bestStreak, gstats.streak);
+  if(order.type==='rush'){ gstats.rush++; if(!order.late) gstats.rushOnTime++; }
+  if(order.type==='vip'){ gstats.vip++; if(score>=4) gstats.vipTips++; }
+  if(order.type==='party') gstats.party++;
+  pushRating(score);
+  checkGoals(); saveStats();
+}
+function recordRuin(){ ensureStats(); gstats.ruined++; gstats.streak = 0; pushRating(1); saveStats(); }
+
+// hired courier: passive income while you play
+let courierT = 0;
+function updateCourier(dt){
+  const lv = state.upgrades.courier.level;
+  if(!lv || state.paused || stormState.active || zombieState.active) return;
+  courierT += dt;
+  const every = [0,100,70,45][lv];
+  if(courierT < every) return;
+  courierT = 0;
+  ensureStats();
+  const pay = 4 + Math.random()*4 + lv;
+  state.money += pay; gstats.courier++; gstats.earned += pay;
+  toast('🚲 Your courier delivered a pizza! +$'+pay.toFixed(2), 'good');
+  checkGoals(); saveStats(); saveProgress();
+}
+
+function renderStats(){
+  ensureStats();
+  const r = customerRating();
+  const stars = r==null ? '—' : '⭐'.repeat(Math.round(r))+' '+r.toFixed(1);
+  const goals = daily.goals.map(g=>{
+    const d = GOAL_DEFS.find(x=>x.id===g.id);
+    const prog = Math.min(g.n, Math.max(0,(gstats[d.key]||0)-g.base));
+    const pct = Math.round(prog/g.n*100);
+    return `<div class="shop-row"><div class="shop-info"><div class="shop-name">${g.done?'✅ ':'📅 '}${d.text(g.n)}</div>
+      <div class="shop-desc">${g.done?'Completed — reward paid':'Progress '+(d.key==='earned'?'$'+prog.toFixed(0)+' / $'+g.n:Math.floor(prog)+' / '+g.n)}</div>
+      <div class="bar-track" style="margin-top:6px;"><div class="bar-fill" style="width:${pct}%;background:${g.done?'#3e8e5b':'#f4c24d'};"></div></div></div>
+      <button class="btn ${g.done?'':'basil'}" disabled>+$${d.reward(g.n)}</button></div>`;
+  }).join('');
+  const chip = (v,l)=>`<div class="stat-chip"><div class="v">${v}</div><div class="l">${l}</div></div>`;
+  document.getElementById('stats-body').innerHTML = `
+    <div class="garage-section-label">⭐ Customer rating</div>
+    <div class="shop-row"><div class="shop-info"><div class="shop-name">${stars}</div><div class="shop-desc">Average of your last ${Math.min(20,gstats.ratings.length)||0} deliveries. 4.5+ earns a tip bonus on every order; under 2.5 costs you a little.</div></div></div>
+    <div class="garage-section-label">📅 Today's goals</div>${goals}
+    <div class="garage-section-label">📊 Lifetime</div>
+    <div class="stat-readout" style="flex-wrap:wrap;">
+      ${chip(gstats.delivered,'Orders')}${chip(gstats.pizzas,'Pizzas')}${chip(gstats.hot,'Piping hot')}${chip(gstats.ruined,'Ruined')}
+    </div>
+    <div class="stat-readout" style="flex-wrap:wrap;">
+      ${chip(gstats.rushOnTime+'/'+gstats.rush,'Rush on time')}${chip(gstats.vipTips+'/'+gstats.vip,'VIP tips')}${chip(gstats.party,'Parties')}${chip(gstats.bestStreak,'Best streak')}
+    </div>
+    <div class="stat-readout" style="flex-wrap:wrap;">
+      ${chip('$'+Math.round(gstats.earned),'Earned')}${chip(gstats.courier,'Courier runs')}
+    </div>`;
+}
+document.getElementById('radio-btn').addEventListener('click', ()=>{ toast(SFX.radioCycle(), null); });
+document.getElementById('stats-btn').addEventListener('click', ()=>{
+  state.paused = true; renderStats();
+  document.getElementById('stats-overlay').classList.remove('hidden');
+});
+document.getElementById('stats-close').addEventListener('click', ()=>{
+  document.getElementById('stats-overlay').classList.add('hidden');
+  state.paused = false;
 });
 
-document.getElementById('gridlock-btn').addEventListener('click', ()=>{
-  if(gridlock.active){ toast('The roads are already jammed!','bad'); return; }
-  if(gridlock.cooldown>0){ toast('Traffic needs a breather — '+Math.ceil(gridlock.cooldown)+'s left','bad'); return; }
-  if(!startGridlock()) toast('Could not find a jam spot right now','bad');
+/* ----- settings menu ----- */
+function applyQuality(){
+  const low = settings.quality==='low';
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1, low ? 1 : 1.5));
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  CLEAR_SKY.fogFar = low ? 650 : 1100;
+  camera.far = low ? 760 : 1200; camera.updateProjectionMatrix();
+  rainN = low ? 1500 : RAIN_COUNT;
+  if(rainPoints) rainPoints.geometry.setDrawRange(0, rainN*2);
+}
+function applyAccessibility(){
+  document.body.classList.toggle('big-text', settings.bigText);
+  document.body.classList.toggle('calm', settings.calm);
+}
+let captureAction = null;
+function renderSettings(){
+  const row = (name, desc, btnHtml)=>`<div class="shop-row"><div class="shop-info"><div class="shop-name">${name}</div><div class="shop-desc">${desc}</div></div>${btnHtml}</div>`;
+  const tog = (id,on)=>`<button class="btn ${on?'basil':''}" data-tog="${id}">${on?'ON':'OFF'}</button>`;
+  document.getElementById('set-graphics').innerHTML = row('Quality','High looks best. Low draws less rain, smoke and distance and renders fewer pixels — try it on a slow phone or laptop.',
+    `<button class="btn basil" data-quality="1">${settings.quality==='low'?'LOW':'HIGH'}</button>`);
+  document.getElementById('set-access').innerHTML =
+    row('Reduce flashing','Lightning becomes a gentle glow and warning flashes stay steady.',tog('calm',settings.calm)) +
+    row('Larger text','Makes the on-screen panels and menus bigger.',tog('bigText',settings.bigText)) +
+    row('Colour-blind map','Minimap markers use a colour-blind-safe palette with outlines.',tog('cbMap',settings.cbMap));
+  const names = { f:'Accelerate', b:'Brake / reverse', l:'Steer left', r:'Steer right', u:'Ascend (helicopter)', d:'Descend (helicopter)', boost:'Boost', foot:'Hop out / in' };
+  document.getElementById('set-keys').innerHTML = Object.keys(DEFAULT_BINDS).map(k=>
+    row(names[k], k in ALT_BINDS ? 'Arrow keys'+(k==='u'?' / E':k==='d'?' / Q':'')+' also work' : '', `<button class="btn keybtn" data-bind="${k}">${captureAction===k ? 'Press a key…' : keyLabel(settings.binds[k])}</button>`)).join('');
+  const root = document.getElementById('settings-overlay');
+  root.querySelectorAll('[data-quality]').forEach(b=>b.addEventListener('click',()=>{ settings.quality = settings.quality==='low'?'high':'low'; saveSettings(); applyQuality(); renderSettings(); }));
+  root.querySelectorAll('[data-tog]').forEach(b=>b.addEventListener('click',()=>{ const k=b.getAttribute('data-tog'); settings[k] = !settings[k]; saveSettings(); applyAccessibility(); renderSettings(); }));
+  root.querySelectorAll('[data-bind]').forEach(b=>b.addEventListener('click',()=>{ captureAction = b.getAttribute('data-bind'); renderSettings(); }));
+}
+window.addEventListener('keydown', e=>{
+  if(!captureAction) return;
+  e.preventDefault(); e.stopImmediatePropagation();
+  if(e.code!=='Escape'){
+    const k = captureAction;
+    Object.keys(settings.binds).forEach(o=>{ if(o!==k && settings.binds[o]===e.code) settings.binds[o] = settings.binds[k]; });   // swap if already used
+    settings.binds[k] = e.code; saveSettings();
+  }
+  captureAction = null; renderSettings();
+}, true);
+document.getElementById('settings-btn').addEventListener('click', ()=>{
+  state.paused = true; captureAction = null; renderSettings();
+  document.getElementById('settings-overlay').classList.remove('hidden');
 });
-const ZOMBIE_COST = 80;
-document.getElementById('zombie-btn').addEventListener('click', ()=>{
-  if(zombieState.active){ toast('The dead are already loose!', 'bad'); return; }
-  if(stormState.active){ toast('Wait for the storm to clear first!', 'bad'); return; }
-  if(zombieState.cooldownTimer>0){ toast('The graveyard is quiet for now — '+Math.ceil(zombieState.cooldownTimer)+'s left', 'bad'); return; }
-  if(state.money < ZOMBIE_COST){ toast('Need $'+ZOMBIE_COST.toFixed(2)+' to raise the dead', 'bad'); return; }
-  state.money -= ZOMBIE_COST;
-  startApocalypse();
+document.getElementById('settings-close').addEventListener('click', ()=>{
+  captureAction = null;
+  document.getElementById('settings-overlay').classList.add('hidden');
+  state.paused = false;
 });
+document.getElementById('settings-reset').addEventListener('click', ()=>{
+  settings.binds = Object.assign({}, DEFAULT_BINDS); saveSettings(); captureAction = null; renderSettings();
+});
+
+/* ----- gamepad (polled every frame; merges with the keyboard) ----- */
+const padHeld = { f:false, b:false, l:false, r:false, u:false, d:false }, padEdge = { boost:false, foot:false };
+function pollGamepad(){
+  let gp = null;
+  try{ const pads = navigator.getGamepads ? navigator.getGamepads() : []; for(let i=0;i<pads.length;i++) if(pads[i] && pads[i].connected){ gp = pads[i]; break; } }catch(e){}
+  if(!gp){ for(const k in padHeld) if(padHeld[k]){ padHeld[k] = false; state.keys[k] = false; } return; }
+  const ax = gp.axes[0]||0, btn = i=>!!(gp.buttons[i] && (gp.buttons[i].pressed || gp.buttons[i].value>0.5));
+  const want = { f:btn(7)||btn(12), b:btn(6)||btn(13), l:ax<-0.3||btn(14), r:ax>0.3||btn(15), u:btn(0), d:btn(1) };
+  for(const k in want){ if(want[k]!==padHeld[k]){ padHeld[k] = want[k]; state.keys[k] = want[k]; } }
+  const bx = btn(2), by = btn(3);
+  if(bx && !padEdge.boost && state.running && !state.paused) activateBoost();
+  if(by && !padEdge.foot && state.running && !state.paused) toggleFoot();
+  padEdge.boost = bx; padEdge.foot = by;
+}
+applyAccessibility();
+
+const STORM_COST = 60, ZOMBIE_COST = 80;
+const OBSTACLES = [
+  { key:'storm', icon:'⛈️', name:'Violent Storm', cost:STORM_COST,
+    desc:'Sheets of rain, constant lightning, high winds — buildings can collapse. Survive it for a bonus.',
+    status(){
+      if(stormState.active) return {label:'ACTIVE', ok:false};
+      if(zombieState.active) return {label:'BLOCKED', ok:false, msg:'Deal with the apocalypse first!'};
+      if(stormState.cooldownTimer>0) return {label:'Wait '+Math.ceil(stormState.cooldownTimer)+'s', ok:false, msg:'Storm system recharging — '+Math.ceil(stormState.cooldownTimer)+'s left'};
+      if(state.money<STORM_COST) return {label:'$'+STORM_COST, ok:false, msg:'Need $'+STORM_COST.toFixed(2)+' to call in a storm'};
+      return {label:'$'+STORM_COST, ok:true};
+    },
+    start(){ state.money -= STORM_COST; startStorm(); } },
+  { key:'zombie', icon:'🧟', name:'Zombie Apocalypse', cost:ZOMBIE_COST,
+    desc:'Fast zombies converge from every direction and being caught costs damage. Survive 2 minutes for a big bonus.',
+    status(){
+      if(zombieState.active) return {label:'ACTIVE', ok:false};
+      if(stormState.active) return {label:'BLOCKED', ok:false, msg:'Wait for the storm to clear first!'};
+      if(zombieState.cooldownTimer>0) return {label:'Wait '+Math.ceil(zombieState.cooldownTimer)+'s', ok:false, msg:'The graveyard is quiet for now — '+Math.ceil(zombieState.cooldownTimer)+'s left'};
+      if(state.money<ZOMBIE_COST) return {label:'$'+ZOMBIE_COST, ok:false, msg:'Need $'+ZOMBIE_COST.toFixed(2)+' to raise the dead'};
+      return {label:'$'+ZOMBIE_COST, ok:true};
+    },
+    start(){ state.money -= ZOMBIE_COST; startApocalypse(); } },
+  { key:'gridlock', icon:'🚦', name:'Rush Hour Gridlock', cost:0,
+    desc:'Jams the roads around you with honking traffic. Free — good luck getting your pizzas through.',
+    status(){
+      if(gridlock.active) return {label:'ACTIVE', ok:false};
+      if(gridlock.cooldown>0) return {label:'Wait '+Math.ceil(gridlock.cooldown)+'s', ok:false, msg:'Traffic needs a breather — '+Math.ceil(gridlock.cooldown)+'s left'};
+      return {label:'FREE', ok:true};
+    },
+    start(){ if(!startGridlock()) toast('Could not find a jam spot right now','bad'); } }
+];
+function renderObstacles(){
+  document.getElementById('obst-money').textContent = '$'+state.money.toFixed(2);
+  const list = document.getElementById('obstacle-list');
+  list.innerHTML = '';
+  OBSTACLES.forEach(o=>{
+    const st = o.status();
+    const row = document.createElement('div');
+    row.className = 'shop-row';
+    row.innerHTML = `
+      <div class="shop-info">
+        <div class="shop-name">${o.icon} ${o.name}</div>
+        <div class="shop-desc">${o.desc}</div>
+      </div>
+      <button class="btn ${st.ok?'basil':''}" ${st.ok?'':'disabled'} data-obst="${o.key}">${st.label}</button>`;
+    list.appendChild(row);
+  });
+  list.querySelectorAll('button[data-obst]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const o = OBSTACLES.find(x=>x.key===btn.getAttribute('data-obst'));
+      const st = o.status();
+      if(!st.ok){ if(st.msg) toast(st.msg,'bad'); return; }
+      closeObstacles();
+      o.start();
+      updateHUD();
+    });
+  });
+}
+function closeObstacles(){
+  document.getElementById('obstacles-overlay').classList.add('hidden');
+  state.paused = false;
+}
+document.getElementById('obstacles-btn').addEventListener('click', ()=>{
+  state.paused = true;
+  renderObstacles();
+  document.getElementById('obstacles-overlay').classList.remove('hidden');
+});
+document.getElementById('obstacles-close').addEventListener('click', closeObstacles);
 
 // Menu buttons act the instant the pointer goes DOWN (a normal click waits for release, and is lost
 // if the button shifts under the finger or the page hitches). Keyboard/programmatic clicks still work.
@@ -9796,12 +11516,12 @@ const TUT_STEPS = [
     enter:()=>{ tut.ctx.d0 = state.deliveries; },
     check:()=>state.deliveries > tut.ctx.d0 },
   { title:"🗺️ The minimap",
-    text:"The <b>blue arrow</b> is you and points the way you're facing. The map also shows your orders (🏠, the urgent one pulses and has a route line), fires 🔥, medical emergencies 🚨, patrol cars, the railway with its gates and train, and — in Challenge Mode — Rico." },
+    text:"The <b>blue arrow</b> is you and points the way you're facing. The map also shows your orders (🏠 numbered in the most direct order to deliver them — stop 1 pulses and has the route line), fires 🔥, medical emergencies 🚨, patrol cars, the railway with its gates and train, and — in Challenge Mode — Rico." },
   { title:"🔧 Open the garage",
     text:"Tap the <b>🔧 button</b> at the top right to open the garage.",
     check:()=>_open('shop-overlay') },
   { title:"🔧 The garage",
-    text:"Earn money to upgrade your <b>engine, handling and pizza bag</b> and to buy new vehicles. Each vehicle holds a different number of pizzas: if you switch to one that holds <b>fewer</b> than you're carrying, the extra orders are <b>cancelled</b> (no penalty — the order you're heading for is kept); a vehicle with the same or more room keeps them all. Close the garage to go on.",
+    text:"Earn money to upgrade your <b>engine, handling, insulated bag and chef</b>, add an <b>extra pizza rack</b> (+1 pizza per level) and hire a <b>courier</b> who earns passive income — and to buy new vehicles. Each vehicle holds a different number of pizzas: if you switch to one that holds <b>fewer</b> than you're carrying, the extra orders are <b>cancelled</b> (no penalty — the order you're heading for is kept); a vehicle with the same or more room keeps them all. Close the garage to go on.",
     check:()=>!_open('shop-overlay') },
   { title:"🧑 Your driver",
     text:"Tap the <b>🧑 button</b> (next to the wrench) to customize your driver.",
@@ -9818,7 +11538,7 @@ const TUT_STEPS = [
   { title:"🚦 Lights, stop signs & traffic",
     text:"Downtown intersections have <b>traffic lights</b> (the lit colour is the real signal); most other intersections are <b>all-way stops</b> with a STOP sign on each corner. Traffic stops at red, rolls through a yellow it can't stop for, and takes turns at stop signs. Cars on the right side of each road all go the same way. The odd driver runs a light or sign — a nearby patrol car chases them, pulls them over, writes a ticket, and both drive on." },
   { title:"🚓 Police & crime",
-    text:"<b>Patrol cars</b> roam from Precinct 12 — speed for too long, or plow into traffic or pedestrians near one, and you go <b>WANTED</b>. Outrun or evade the chase before the timer runs out, or get busted and pay a fine. <b>Bank robberies</b> happen on their own: a getaway car peels out and a patrol car gives chase — ram the getaway car yourself for a bigger reward than leaving it to the police." },
+    text:"<b>Patrol cars</b> roam from Precinct 12 — speed for too long, or plow into traffic or pedestrians near one, and you go <b>WANTED</b>. The police then chase you for real — they stay on your tail at your vehicle's <b>top speed</b> (slowing only for sharp corners), so it's a proper high-speed pursuit: keep moving and use corners to lose them before the timer runs out, or get busted and pay a fine. <b>Bank robberies</b> happen on their own: a getaway car peels out and a patrol car gives chase — ram the getaway car yourself for a bigger reward than leaving it to the police." },
   { title:"🚆 The railway",
     text:"A railway runs the whole length of the map, north to south, through the lawn blocks west of downtown. Every street crossing has <b>gates, flashing red lights, a crossbuck sign and a bell</b> — traffic waits for them, and so should you. The train does <b>200 mph</b>, leaves the city, and a few seconds later a new one returns from the other side. <b>Getting hit takes almost your whole damage bar</b> — at three-quarters health or less it's an instant breakdown (fatal on foot). A helicopter flying high is safe. The minimap shows the track, the gates and the train." },
   { title:"🏁 Challenge Mode",
@@ -9827,11 +11547,21 @@ const TUT_STEPS = [
   { title:"🏆 Racing Rico's Pizza",
     text:"Rico's purple car (and a dot on the map) now delivers in parallel with you — and can go as <b>fast as whatever you're driving</b>. Every couple of minutes your deliveries are compared: outdeliver him for a cash bonus, fall behind and he takes a cut. Press the button again any time to switch Challenge Mode off for a relaxed game." },
   { title:"⛈️ Make some trouble",
-    text:"Next to the garage button: <b>⛈️ call in a storm</b> ($60) — a supercell darkens the sky, gusts wind hard enough to push you off course and drops debris piles in the streets; fire trucks, ambulances and patrol cars reroute around blocked streets, and calls for help get a lot more frequent. Survive the full storm for a bonus. <b>🧟 Unleash the undead</b> ($80): fast zombies converge from every direction and being caught costs damage — survive 2 minutes for a bigger bonus. <b>🚦</b> causes rush-hour gridlock." },
+    text:"Next to the garage button, the <b>🚧 Obstacles</b> menu lets you pick your trouble (each shows its cost and a short description): <b>⛈️ call in a storm</b> ($60) — a violent supercell turns the sky black, hammers the city with sheets of rain and constant lightning, gusts wind hard enough to push you off course and drops debris piles in the streets. <b>Buildings can collapse</b> — a red zone and rumbling warn you first; if one lands on you, you lose <b>all</b> your health no matter what, so get clear! Fallen buildings block the street (the map routes around them) and stay in ruins after the storm until crews clear and rebuild them. Fire trucks, ambulances and patrol cars reroute around blocked streets, and calls for help get a lot more frequent. Survive the full storm for a bonus. <b>🧟 Unleash the undead</b> ($80): fast zombies converge from every direction and being caught costs damage — survive 2 minutes for a bigger bonus. <b>🚦 Rush hour gridlock</b> (free) jams the roads with honking traffic." },
+  { title:"⚙️ Settings",
+    text:"The <b>⚙️ button</b> opens Settings: switch graphics to <b>Low</b> if the game runs slowly, turn on <b>Reduce flashing</b>, <b>Larger text</b> or a <b>colour-blind map</b>, rebind the keyboard controls, and plug in a gamepad (left stick steers, RT gas, LT brake, A/B up/down, X boost, Y hop out)." },
   { title:"🚒 Fires, medics & crews",
-    text:"<b>Lightning</b> from a storm can set a building ablaze — Firehouse 7, one block from the shop, dispatches trucks automatically (steer clear of flames, they singe your vehicle). <b>Medical emergencies</b> pop up on their own and County General sends ambulances. <b>Construction sites</b> dot the city — cranes, mixers, excavators and crews work for real and buildings grow and finish over time. <b>Repair crews</b> patch fire-scarred buildings and clear storm wreckage afterwards; no deliveries to a building mid-repair." },
+    text:"<b>Lightning</b> from a storm can set a building ablaze — first smoke billows out of the windows, and about 5 seconds later orange flames break through. Firehouse 7, one block from the shop, dispatches trucks automatically (steer clear of flames, they singe your vehicle). <b>Medical emergencies</b> pop up on their own: County General sends an ambulance, two paramedics rush into the building and carry the patient out on a stretcher, load them in the back, then drive to the hospital. <b>Construction sites</b> dot the city — cranes, mixers, excavators and crews work for real and buildings grow and finish over time. <b>Repair crews</b> patch fire-scarred buildings and clear storm wreckage afterwards, and <b>construction crews with excavators</b> clear the rubble and rebuild collapsed buildings once the storm is over; no deliveries to a building mid-repair." },
+  { title:"🚨 Emergency duty",
+    text:"Tired of pizza? The <b>🚨 button</b> opens <b>Emergency Duty</b>. Start an <b>🚑 Ambulance Shift</b>: drive to the flashing call, stop beside the building and the paramedics fetch the patient on a stretcher, then rush them to County General before the bonus clock runs out. Start a <b>🚒 Fire Engine Shift</b>: reach the burning building, park within hose range and hold still while you spray it out. Missions pay well, police leave you alone, and a rig that crashes too much breaks down. Starting a shift cancels any pizzas you are carrying; press <b>🚨</b> again to end it and get your pizza ride back." },
   { title:"🚁 Helicopters",
     text:"Buy the <b>Pizza Chopper</b> ($550) in the garage — it flies over buildings, rivers and traffic. <b>Hold Space (or E) to ascend, Shift (or Q) to descend</b>; let go to hover (on touch use the ⤒ / ⤓ buttons) and fly with WASD. You must be <b>landed</b> on the driveway or a drop-off to pick up or deliver. Overhead the News 9 chopper circles downtown, and the red Rescue chopper backs up the fire trucks." },
+  { title:"⭐ Special orders & goals",
+    text:"Some orders are special: <b>⚡ Rush</b> (beat the countdown for a big tip), <b>🎉 Party</b> (pays a lot, but the boxes cool faster) and <b>⭐ VIP</b> (deliver fresh with no damage for a tip). Every delivery updates your <b>⭐ customer rating</b> — keep it above 4.5 for a tip bonus on everything. Open <b>📊 Stats</b> to see it, your lifetime numbers and <b>three daily goals</b> that pay a cash reward." },
+  { title:"📻 Sound & radio",
+    text:"Every vehicle has its own engine note, and sirens, helicopters, thunder, crackling fires and crowds get louder as you get close. The <b>📻 button</b> tunes the radio — <b>Lo-Fi Pepperoni FM</b>, <b>Surf Rock 88.8</b>, <b>Tarantella 99</b> or off — and it remembers your station. The <b>city is the same every visit</b>, so a building that collapsed stays a ruin in your saved game until the construction crews rebuild it." },
+  { title:"🌙 Weather & night",
+    text:"The game runs on a <b>day/night cycle</b> — at night the stars come out and your <b>headlights</b> light the road. Weather changes on its own: <b>dense fog</b> cuts visibility and <b>snow</b> makes the roads slick (slower, wider turns, longer coasting). Speeding through the <b>suburbs or Old Town</b> gets you reported by residents — your rating drops and police come looking. Watch the <b>📰 News 9 ticker</b> at the top for fires, emergencies, storms and weather updates." },
   { title:"🌳 City details",
     text:"<b>Cones and mailboxes</b> go flying a long way when you hit them and stay wherever they land. Downtown sidewalks have trees on little green patches and lampposts in neat rows, with one on every corner. Rivers, the city wall and the far barrier keep you in bounds." },
   { title:"💰 You're ready!",
@@ -9895,9 +11625,10 @@ async function boot(){
         if(sv.debt         != null) state.debt         = sv.debt;
     if(sv.debt         != null) state.debt         = sv.debt;
         if(sv.deliveries   != null) state.deliveries   = sv.deliveries;
+        applySavedWorld(sv);
         if(sv.unlocked)  Object.keys(sv.unlocked).forEach(k=>{ if(sv.unlocked[k]) state.unlocked[k] = true; });
         if(sv.upgrades){
-          ['engine','handling','insulation','chef'].forEach(k=>{
+          ['engine','handling','insulation','chef','bag','courier'].forEach(k=>{
             if(sv.upgrades[k] != null)
               state.upgrades[k].level = Math.min(state.upgrades[k].max, sv.upgrades[k]);
           });
@@ -10012,6 +11743,7 @@ const SFX = (function(){
     const d = noiseBuf.getChannelData(0);
     for(let i=0;i<n;i++) d[i] = Math.random()*2-1;
     build();
+    if(radio.idx) radioApply();
     document.addEventListener('visibilitychange', ()=>{
       if(!ctx) return;
       if(document.hidden) ctx.suspend(); else ctx.resume();
@@ -10053,6 +11785,12 @@ const SFX = (function(){
     { const s = noiseSrc(), hp = filt('highpass', 900), lp = filt('lowpass', 7000); s.connect(hp); hp.connect(lp); lp.connect(P.rainGain); P.rainGain.connect(master); }
     P.windGain = gain(0);
     { const s = noiseSrc(), b = filt('bandpass', 380, 0.7); s.connect(b); b.connect(P.windGain); P.windGain.connect(master); }
+
+    // --- fire crackle + crowd murmur ---
+    { const s = noiseSrc(), b = filt('bandpass', 2800, 0.6); P.fireGain = gain(0);
+      const lf = osc('sawtooth', 14), dp = gain(0); P.fireDepth = dp; lf.connect(dp); dp.connect(P.fireGain.gain); lf.start();
+      s.connect(b); b.connect(P.fireGain); P.fireGain.connect(master); }
+    { const s = noiseSrc(), l = filt('lowpass', 700); P.crowdGain = gain(0); s.connect(l); l.connect(P.crowdGain); P.crowdGain.connect(master); }
 
     // --- zombie growl ---
     { const g = P.zombie = {};
@@ -10149,12 +11887,17 @@ const SFX = (function(){
       for(let i=0;i<4;i++) noise(0.08, 0.1, 'lowpass', 600, 300, {delay:0.15+i*0.18});
       noise(0.6, 0.06, 'highpass', 4000, 2000, {delay:0.5});
     },
-    lightning(){
-      noise(0.14, 0.7, 'highpass', 3500, 1500);
-      noise(2.4, 0.5, 'lowpass', 500, 55, {delay:0.2, attack:0.3, q:0.7});
-      tone(48, 1.8, 'sine', 0.3, {to:30, delay:0.25, attack:0.2});
+    lightning(v){
+      v = v==null ? 1 : v;
+      noise(0.14, 0.7*v, 'highpass', 3500, 1500);
+      noise(2.4, 0.5*v, 'lowpass', 500, 55, {delay:0.2, attack:0.3, q:0.7});
+      tone(48, 1.8, 'sine', 0.3*v, {to:30, delay:0.25, attack:0.2});
     },
     stormStart(){ noise(3.2, 0.25, 'lowpass', 300, 60, {attack:0.9}); },
+    thunk(){ tone(130,0.14,'square',0.07,{to:55}); noise(0.07,0.1,'lowpass',900,300); },
+    ignite(){ noise(1.0,0.28,'lowpass',1400,200,{attack:0.08}); tone(70,0.8,'sawtooth',0.07,{to:40}); },
+    creak(v){ v = v||1; tone(95+Math.random()*40, 0.7, 'sawtooth', 0.09*v, {to:60, attack:0.1}); noise(0.5, 0.07*v, 'lowpass', 500, 200, {delay:0.1}); },
+    collapse(v){ v = v||1; noise(2.2, 0.6*v, 'lowpass', 700, 60, {attack:0.05, q:0.7}); tone(60, 1.6, 'sine', 0.4*v, {to:24}); for(let i=0;i<5;i++) noise(0.12, 0.2*v, 'bandpass', 900, 400, {delay:0.2+i*0.22}); },
     zombieRoar(){
       tone(90, 1.1, 'sawtooth', 0.14, {to:50, attack:0.2});
       tone(135, 0.9, 'sawtooth', 0.08, {to:70, delay:0.15, attack:0.2});
@@ -10181,6 +11924,11 @@ const SFX = (function(){
       tone(311, 1.4, 'sawtooth', 0.1*v, {attack:0.05}); tone(392, 1.4, 'sawtooth', 0.08*v, {attack:0.05});
       tone(311, 0.9, 'sawtooth', 0.1*v, {attack:0.02, delay:1.7}); tone(392, 0.9, 'sawtooth', 0.08*v, {attack:0.02, delay:1.7});
     },
+    siren(){
+      if(!ctx || state.paused) return;
+      tone(700, 0.7, 'sawtooth', 0.05, {to:1100, attack:0.05});
+      tone(1100, 0.7, 'sawtooth', 0.05, {to:700, attack:0.05, delay:0.7});
+    },
     engineStart(){
       if(!ctx) return;
       const key = state.currentVehicle;
@@ -10199,6 +11947,87 @@ const SFX = (function(){
       engineStartAt = ctx.currentTime + 0.7;
     }
   };
+
+
+  /* ---------- procedural radio: three stations, no audio files ---------- */
+  const RADIO_KEY = 'pizza-rush-radio';
+  const STATIONS = [
+    { name:'Lo-Fi Pepperoni FM', bpm:74, steps:16 },
+    { name:'Surf Rock 88.8',     bpm:132, steps:16 },
+    { name:'Tarantella 99',      bpm:158, steps:12 }
+  ];
+  const radio = { idx:0, bus:null, timer:null, step:0, nextT:0 };
+  try{ radio.idx = Math.max(0, Math.min(STATIONS.length, parseInt(localStorage.getItem(RADIO_KEY)||'0',10)||0)); }catch(e){}
+  const mf = n=>440*Math.pow(2,(n-69)/12);
+  function rnote(f, t, dur, type, vol, lp){
+    const os = osc(type, f), g = ctx.createGain(), fl = filt('lowpass', lp||2000);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(Math.max(0.0002,vol), t+0.012); g.gain.exponentialRampToValueAtTime(0.0001, t+dur);
+    os.connect(fl); fl.connect(g); g.connect(radio.bus); os.start(t); os.stop(t+dur+0.05);
+  }
+  function rkick(t, vol){
+    const os = osc('sine', 130), g = ctx.createGain();
+    os.frequency.setValueAtTime(130, t); os.frequency.exponentialRampToValueAtTime(42, t+0.13);
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t+0.2);
+    os.connect(g); g.connect(radio.bus); os.start(t); os.stop(t+0.25);
+  }
+  function rhit(t, dur, vol, type, f){
+    const src = ctx.createBufferSource(); src.buffer = noiseBuf;
+    const fl = filt(type, f, 1), g = ctx.createGain();
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t+dur);
+    src.connect(fl); fl.connect(g); g.connect(radio.bus); src.start(t, Math.random()*1.5, dur+0.05);
+  }
+  const LOFI = [ {b:41,c:[65,69,72,76]}, {b:40,c:[64,67,71,74]}, {b:38,c:[62,65,69,72]}, {b:43,c:[62,65,67,71]} ];
+  const SURF = [ {b:40,a:[64,67,71,76]}, {b:36,a:[60,64,67,72]}, {b:38,a:[62,66,69,74]}, {b:35,a:[59,63,66,71]} ];
+  const TARA = [ {b:38,s:[62,65,69,74,69,65]}, {b:33,s:[61,64,69,73,69,64]}, {b:38,s:[62,65,69,74,77,74]}, {b:33,s:[64,61,57,61,64,69]} ];
+  function radioStep(st, step, t){
+    const bar = Math.floor(step/STATIONS[st].steps)%4, k = step%STATIONS[st].steps;
+    if(st===0){
+      const ch = LOFI[bar];
+      if(k===0 || k===6){ ch.c.forEach((n,i)=>rnote(mf(n), t+i*0.012, 0.9, 'triangle', 0.05, 1500)); }
+      if(k===0 || k===8) rnote(mf(ch.b), t, 0.55, 'sine', 0.16, 400);
+      if(k===0 || k===10) rkick(t, 0.2);
+      if(k===4 || k===12) rhit(t, 0.12, 0.07, 'bandpass', 1800);
+      if(k%2===0) rhit(t, 0.04, 0.02+0.015*Math.random(), 'highpass', 6500);
+      if(Math.random()<0.22) rnote(mf([72,74,76,79,81][Math.floor(Math.random()*5)]), t, 0.4, 'sine', 0.05, 2500);
+    } else if(st===1){
+      const ch = SURF[bar];
+      if(k%2===0) rnote(mf(ch.a[(k/2)%4]), t, 0.2, 'sawtooth', 0.045, 2600);
+      if(k%2===0) rnote(mf(ch.b), t, 0.16, 'square', 0.07, 500);
+      if(k===0 || k===8 || k===10) rkick(t, 0.22);
+      if(k===4 || k===12) rhit(t, 0.14, 0.1, 'bandpass', 2200);
+      if(k%2===0) rhit(t, 0.03, 0.025, 'highpass', 7000);
+      if(k===14 && bar%2===1) rnote(mf(ch.a[3]+12), t, 0.5, 'sawtooth', 0.04, 3000);
+    } else {
+      const ch = TARA[bar];
+      rnote(mf(ch.s[k%6]), t, 0.12, 'square', 0.035, 3200);
+      if(k%6===0) rnote(mf(ch.b), t, 0.35, 'triangle', 0.12, 500);
+      if(k===3 || k===9) rnote(mf(ch.b+7), t, 0.25, 'triangle', 0.08, 500);
+      if(k%3===0) rhit(t, 0.05, 0.04, 'highpass', 5000);
+    }
+  }
+  function radioTick(){
+    if(!ctx || !radio.idx || !radio.bus) return;
+    const st = radio.idx-1, stepDur = 60/STATIONS[st].bpm/4;
+    if(radio.nextT < ctx.currentTime) radio.nextT = ctx.currentTime+0.05;
+    while(radio.nextT < ctx.currentTime+0.4){
+      radioStep(st, radio.step, radio.nextT);
+      radio.step++; radio.nextT += stepDur;
+    }
+  }
+  function radioApply(){
+    if(!ctx) return;
+    if(!radio.bus){ radio.bus = ctx.createGain(); radio.bus.gain.value = 0.2; radio.bus.connect(master); }
+    clearInterval(radio.timer); radio.timer = null;
+    radio.step = 0; radio.nextT = 0;
+    if(radio.idx){ radio.timer = setInterval(radioTick, 110); radioTick(); }
+  }
+  function radioCycle(){
+    init();
+    radio.idx = (radio.idx+1)%(STATIONS.length+1);
+    try{ localStorage.setItem(RADIO_KEY, String(radio.idx)); }catch(e){}
+    radioApply();
+    return radio.idx ? '📻 '+STATIONS[radio.idx-1].name : '📻 Radio off';
+  }
 
   function toggleMute(){
     muted = !muted;
@@ -10260,7 +12089,7 @@ const SFX = (function(){
 
     // ambience
     T(P.humGain.gain, running ? 0.02 : 0, 0.5);
-    T(P.rainGain.gain, running ? 0.09*stormState.skyBlend : 0, 0.4);
+    T(P.rainGain.gain, running ? 0.17*stormState.skyBlend : 0, 0.4);
     T(P.windGain.gain, running ? 0.07*Math.max(zombieState.skyBlend, stormState.skyBlend*0.6) + (isHeli ? 0.05*Math.min(1,frac) : 0) : 0, 0.4);
 
     // nearby voices run at ~20 Hz instead of every frame
@@ -10324,6 +12153,15 @@ const SFX = (function(){
       T(v.p.pan, panOf(dx, dz, d), 0.2);
     }
 
+    // fire crackle (only once flames are up) and a crowd murmur when pedestrians are close
+    let fd = Infinity;
+    for(let i=0;i<activeFires.length;i++){ const f = activeFires[i]; if(f.phase==='burning'){ const d = Math.hypot(f.x-cx, f.z-cz); if(d<fd) fd = d; } }
+    const fa = fd<110 ? 0.09*Math.pow(1-fd/110, 2) : 0;
+    T(P.fireGain.gain, fa*0.5, 0.15); T(P.fireDepth.gain, fa*0.5, 0.15);
+    let pn = 0;
+    if(!zombieState.active){ for(let i=0;i<pedestrians.length;i++){ const m = pedestrians[i].mesh; if(m.visible && Math.abs(m.position.x-cx)<30 && Math.abs(m.position.z-cz)<30) pn++; } }
+    T(P.crowdGain.gain, Math.min(1, pn/8)*0.025, 0.4);
+
     // zombie growl: louder as the nearest one closes in
     const zg = P.zombie;
     if(zombieState.active && zombies.length){
@@ -10337,7 +12175,7 @@ const SFX = (function(){
     }
   }
 
-  return Object.assign({ init, update, toggleMute, isMuted:()=>muted }, fx);
+  return Object.assign({ init, update, toggleMute, radioCycle, isMuted:()=>muted }, fx);
 })();
 
 // Browsers only allow audio after a click/key press, so wake it up on the first one.
@@ -10381,7 +12219,7 @@ function updateStaticCulling(){
     const vis = Math.hypot(cx-c.x, cz-c.z) - c.r < (c.lim ? Math.min(c.lim, lim) : lim);
     if(c.obj.visible !== vis) c.obj.visible = vis;
   }
-  const actorLim = Math.min(lim, 420);
+  const actorLim = Math.min(lim, settings.quality==='low' ? 230 : 420);
   for(let i=0;i<trafficCars.length;i++){
     const m = trafficCars[i].mesh, p = m.position;
     const vis = Math.hypot(cx-p.x, cz-p.z) < actorLim;
@@ -10395,6 +12233,7 @@ function updateStaticCulling(){
     }
   }
 }
+Math.random = _realRandom;
 boot();
 
 })();
