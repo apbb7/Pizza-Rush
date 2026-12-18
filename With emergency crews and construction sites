@@ -408,9 +408,11 @@
   <div class="card garage-card">
     <div class="garage-hazard"></div>
     <h1 class="title" style="font-size:32px;margin-top:6px;">⚙️ SETTINGS</h1>
-    <div class="garage-sub">Graphics, accessibility and controls — saved on this device</div>
+    <div class="garage-sub">Graphics, sound, accessibility and controls — saved on this device</div>
     <div class="garage-section-label">🖥️ Graphics</div>
     <div id="set-graphics"></div>
+    <div class="garage-section-label">🔊 Sound</div>
+    <div id="set-sound"></div>
     <div class="garage-section-label">♿ Accessibility</div>
     <div id="set-access"></div>
     <div class="garage-section-label">⌨️ Keyboard controls</div>
@@ -493,7 +495,7 @@
 <!-- BREAKDOWN MODAL -->
 <div class="overlay hidden" id="breakdown-overlay">
   <div class="card">
-    <h1 class="title" id="breakdown-title" style="font-size:32px;color:var(--tomato);">BIKE BROKE DOWN!</h1>
+    <h1 class="title" id="breakdown-title" style="font-size:32px;color:var(--tomato);">VEHICLE BROKE DOWN!</h1>
     <div class="tagline" id="breakdown-tag">Too many crashes. The shop towed you back and patched it up.</div>
     <div class="stats-grid" style="grid-template-columns:1fr;text-align:center;">
       <div><span id="breakdown-label">Repair fee </span><span id="breakdown-fee">-$75.00</span></div>
@@ -601,14 +603,14 @@ const duty = { on:false, kind:null, prev:null, mission:null, earned:0, count:0, 
 const gridlock = { active:false, t:0, dur:55, cx:0, cz:0, S:105, cooldown:0, nextIn:80+Math.random()*40, cars:[], honkT:0, sideT:0, clk:0 };
 function baseStats(){
   const v = vehicleDefs[state.currentVehicle];
-  if(foot.on) return { maxSpeed:7.8*(state.buffT>0?1.12:1), accel:36, turnRate:5.5, armor:1, decay:(100/50) * v.decayMul * (1 - state.upgrades.insulation.level*0.10) };
+  if(foot.on) return { maxSpeed:7.8*(state.buffT>0?1.12:1), accel:36, turnRate:5.5, armor:1, decay:(100/65) * v.decayMul * (1 - state.upgrades.insulation.level*0.10) };
   const _sn = v.isAircraft ? 0 : env.snow;       // snow makes the roads slick for anything with wheels
   return {
     maxSpeed: (v.maxSpeed + state.upgrades.engine.level*4) * (1-0.10*_sn) * (state.buffT>0?1.12:1),
     accel: (v.accel + state.upgrades.engine.level*3) * (1-0.25*_sn),
     turnRate: (v.turnRate + state.upgrades.handling.level*0.35) * (1-0.28*_sn),
     armor: v.armor * (1 - state.upgrades.handling.level*0.12),           // damage multiplier
-    decay: (100/50) * v.decayMul * (1 - state.upgrades.insulation.level*0.10) // freshness pts/sec — hard mode: fast base decay, insulation only trims 10% per level
+    decay: (100/65) * v.decayMul * (1 - state.upgrades.insulation.level*0.10) // freshness pts/sec — hard mode: fast base decay, insulation only trims 10% per level
   };
 }
 
@@ -724,13 +726,13 @@ const LOOKS = {   // lighting presets: multipliers layered on top of whatever th
   balanced: { name:'Balanced', exp:0.76, hemi:0.52, fill:0.40, sun:1.20, fogNear:1.5, fogTint:0.30 },
   rich:     { name:'Rich',     exp:0.62, hemi:0.36, fill:0.24, sun:1.32, fogNear:2.0, fogTint:0.50 }
 };
-const settings = { quality:'high', look:'classic', calm:false, bigText:false, cbMap:false, binds:Object.assign({}, DEFAULT_BINDS) };
+const settings = { quality:'high', look:'classic', calm:false, bigText:false, cbMap:false, radioOnly:false, binds:Object.assign({}, DEFAULT_BINDS) };
 try{
   const sv = JSON.parse(localStorage.getItem(SETTINGS_KEY)||'null');
   if(sv && typeof sv==='object'){
     if(sv.quality==='low'||sv.quality==='high') settings.quality = sv.quality;
     if(sv.look && LOOKS[sv.look]) settings.look = sv.look;
-    settings.calm = !!sv.calm; settings.bigText = !!sv.bigText; settings.cbMap = !!sv.cbMap;
+    settings.calm = !!sv.calm; settings.bigText = !!sv.bigText; settings.cbMap = !!sv.cbMap; settings.radioOnly = !!sv.radioOnly;
     if(sv.binds) Object.keys(DEFAULT_BINDS).forEach(k=>{ if(typeof sv.binds[k]==='string') settings.binds[k] = sv.binds[k]; });
   }
 }catch(e){}
@@ -5648,38 +5650,39 @@ const patioHedges = [];            // unused placeholder for future props
    from every earlier store as possible. ===== */
 const BRAND_CATS = {
   shop: {
-    BAKERY:   { names:['Golden Crumb','Rise & Shine','Flour Power','The Daily Loaf','Butter Moon','Sugar Wren','Rolling Pin','Crust & Co'], tag:['FRESH BAKED DAILY','ARTISAN BREADS','PASTRIES & CAKES'] },
-    BOOKS:    { names:['Paper Lantern','Dog-Ear Books','The Open Page','Inkwell','Folio & Fable','Spine & Co','Bookmark Corner'], tag:['NEW & USED','RARE FINDS','READ MORE'] },
-    PHARMACY: { names:['CareWell','Green Cross Rx','Corner Remedy','HealthMart','Vita Pharmacy','MediPoint'], tag:['PRESCRIPTIONS','OPEN LATE','WELLNESS'] },
-    FLOWERS:  { names:['Petal Pusher','Wild Bloom','Daisy Chain','The Rose Cart','Blossom & Vine','Lily Lane'], tag:['FRESH CUT','WEDDINGS','BOUQUETS'] },
-    DELI:     { names:['Salt & Rye','Big Sam’s Deli','The Meat Cleaver','Pickle Barrel','Corner Cold Cuts','Smokehouse 9'], tag:['SANDWICHES','COLD CUTS','SINCE 1974'] },
-    BARBER:   { names:['Sharp Edge','Fade Masters','Old Town Cuts','Clipper Joe’s','The Straight Razor','Trim & Tonic'], tag:['CUTS & SHAVES','WALK-INS','EST. 1962'] },
-    TOYS:     { names:['Toy Box','Wonder Workshop','Rocket Robin','Marble Mountain','Pogo Toys','Little Big Games'], tag:['TOYS & GAMES','PLAY ON','FOR ALL AGES'] },
-    RECORDS:  { names:['Spin Cycle','Groove Cellar','Vinyl Vault','B-Side','Needle Drop','Wax Poetic'], tag:['VINYL & TAPES','BUY • SELL • TRADE','LIVE LOUD'] },
-    GROCER:   { names:['Green Basket','Farmer Fred’s','Fresh Corner','Orchard Market','Harvest Hall','Daily Greens'], tag:['LOCAL PRODUCE','FRESH MARKET','ORGANIC'] },
-    BOUTIQUE: { names:['Velvet Thread','Maison Lune','Oleander','The Gilded Hanger','Satin & Stone','Luxe Lane'], tag:['FASHION','NEW ARRIVALS','STYLE'] },
-    HARDWARE: { names:['Nuts & Bolts','Hammer & Nail','Iron Anvil','Tool Time','Handy Hank’s','Bolt Brothers'], tag:['TOOLS & MORE','FIX IT HERE','SINCE 1951'] },
-    BIKES:    { names:['Spoke & Chain','Pedal Pushers','Two Wheels','Gear Garage','Velo City','Crank House'], tag:['SALES & REPAIR','RIDE ON','CYCLES'] }
+    BAKERY:   { names:['Whisk & Wander','Tansy Crumb','Lark Oven','Pemberwick Loaf','Honeycomb Hearth','Marrow Lane Bakers','Saffron Spoon','Dovetail Dough'], tag:['FRESH BAKED DAILY','ARTISAN BREADS','PASTRIES & CAKES'] },
+    BOOKS:    { names:['Lanternfish Books','The Foxed Page','Moth & Marginalia','Verso Alley','Quire & Candle','Thistle Leaf Books','The Paper Heron'], tag:['NEW & USED','RARE FINDS','READ MORE'] },
+    PHARMACY: { names:['Aldermere Dispensary','Fennel Cross Rx','Halcyon Remedies','Pellwood Pharmacy','Juniper Apothecary','Linden Pointe Rx'], tag:['PRESCRIPTIONS','OPEN LATE','WELLNESS'] },
+    FLOWERS:  { names:['Petalwick','Wren & Wisteria','Marigold Mews','Foxglove Florist','Posy Parade','Larkspur Lane'], tag:['FRESH CUT','WEDDINGS','BOUQUETS'] },
+    DELI:     { names:['Rye Ravine Deli','Gherkin Gate','Cured & Cobbled','Salami Sundial','Smoked Plum Deli','Cold Cut Cove'], tag:['SANDWICHES','COLD CUTS','SINCE 1974'] },
+    BARBER:   { names:['Razor & Rook','Fadewick','Bellwether Barbers','Strop & Shear','The Shorn Sparrow','Comb & Cobalt'], tag:['CUTS & SHAVES','WALK-INS','EST. 1962'] },
+    TOYS:     { names:['Tumbleweed Toys','Whirligig Workshop','Marbleton Playhouse','Jigsaw Jamboree','Pinwheel Parade','Cricket & Cog'], tag:['TOYS & GAMES','PLAY ON','FOR ALL AGES'] },
+    RECORDS:  { names:['Groovewell Records','Static & Sleeve','Crate Digger Cove','Lacquer & Loop','Stylus Alley','Wax Orchard'], tag:['VINYL & TAPES','BUY • SELL • TRADE','LIVE LOUD'] },
+    GROCER:   { names:['Pumpkin Lane Market','Turnip Hollow Grocers','Clover Cart Market','Rutabaga Row','Sprout & Sundry','Mossgate Greens'], tag:['LOCAL PRODUCE','FRESH MARKET','ORGANIC'] },
+    BOUTIQUE: { names:['Velour & Vesper','Atelier Quince','Seam & Sable','Thimble & Thorn','Mirabel Row','Plume Parade'], tag:['FASHION','NEW ARRIVALS','STYLE'] },
+    HARDWARE: { names:['Rivet Row Supply','Sprocket & Spade','Anvilton Hardware','Wrench & Willow','Gimlet Gate','Dowel & Drift'], tag:['TOOLS & MORE','FIX IT HERE','SINCE 1951'] },
+    BIKES:    { names:['Spokesmith','Chainring Cove','Freewheel Folly','Derailleur Den','Cog & Kettle','Pedalmoor Cycles'], tag:['SALES & REPAIR','RIDE ON','CYCLES'] }
   },
   restaurant: {
-    SUSHI:    { names:['Sakura Roll','Koi Garden','Umi Sushi','Nori House','Hanabi','Tora Sushi','Kaze Bar'], tag:['SUSHI & SAKE','FRESH DAILY','OMAKASE'] },
-    TACOS:    { names:['El Sol','Taco Loco','La Paloma','Casa Fuego','Tío Tito’s','Chili Libre'], tag:['TACOS & MORE','COCINA','¡BUEN PROVECHO!'] },
-    BURGERS:  { names:['Smash House','Big Stack','Patty Wagon','Burger Barn','Flame Grill Co','Brisket & Bun'], tag:['BURGERS & SHAKES','STACKED HIGH','NO FRILLS'] },
-    TRATTORIA:{ names:['Nonna Rosa','Bella Notte','Il Forno','Da Marco','La Cucina','Trattoria Verde'], tag:['PASTA & WINE','FAMILY RECIPES','DAL 1982'] },
-    NOODLES:  { names:['Lucky Noodle','Wok Star','Dragon Bowl','Steam & Slurp','Ramen Republic','Golden Chopstick'], tag:['NOODLE HOUSE','HAND PULLED','HOT BOWLS'] },
-    BBQ:      { names:['Smokin’ Joe’s','Pit Boss','Rib Shack','Hickory Hill','Low & Slow','Brimstone BBQ'], tag:['SMOKED DAILY','RIBS & BRISKET','SLOW COOKED'] },
-    CREPES:   { names:['Crêpe Parisienne','La Belle Crêpe','Sweet Fold','Maison Crêpe','Rue Dessert'], tag:['SWEET & SAVORY','CRÊPERIE','BONJOUR'] },
-    CAFE:     { names:['Daily Grind','Bean There','Copper Kettle','Moonlight Café','Steam & Bean','Cup & Saucer','Roast & Toast'], tag:['COFFEE & TEA','FRESH ROASTED','OPEN EARLY'] },
-    OYSTERS:  { names:['Shuck Shack','The Salty Pearl','Tide & Table','Harbor Oyster Co','Brine & Bubbles'], tag:['RAW BAR','FRESH CATCH','SEAFOOD'] },
-    DINER:    { names:['Route 66 Diner','Starlight Diner','Chrome & Cherry','Mel’s Place','Silver Spoon','Blue Plate'], tag:['OPEN 24 HOURS','ALL-DAY BREAKFAST','MILKSHAKES'] },
-    BISTRO:   { names:['Le Petit Pois','Bistro Marrow','Chez Louise','Café Lumière','Thyme & Table','Ember & Oak'], tag:['FARM TO TABLE','WINE BAR','CHEF’S TABLE'] },
-    GREEK:    { names:['Olive Branch','Santorini','Zeus Grill','Blue Aegean','Opa!','Mykonos Kitchen'], tag:['GYROS & MEZE','MEDITERRANEAN','OPA!'] }
+    SUSHI:    { names:['Kitsune Cove','Midori Maki','Shiori Sushi Bar','Akari Tide','Tsuki no Umi','Momiji Roll House','Sora Nigiri'], tag:['SUSHI & SAKE','FRESH DAILY','OMAKASE'] },
+    TACOS:    { names:['La Cucharita Azul','Tacos Naranjo','Cantina Zorzal','Mesquite Moon','Taquería Alba Vieja','Agave & Ash'], tag:['TACOS & MORE','COCINA','¡BUEN PROVECHO!'] },
+    BURGERS:  { names:['Cinder & Patty','Stackwell Burger Co','The Bun Foundry','Grillwick','Brioche Brawl','Tallow & Toast'], tag:['BURGERS & SHAKES','STACKED HIGH','NO FRILLS'] },
+    TRATTORIA:{ names:['Trattoria Fiordaliso','Osteria Sette Lune','Casa Pomodorina','Da Gelsomina','Vicolo Basilico','La Tavola Brunita'], tag:['PASTA & WINE','FAMILY RECIPES','DAL 1982'] },
+    NOODLES:  { names:['Slurpwell Noodle Bar','Kumo Ramen Den','Pull & Pour Noodles','Ginkgo Wok','Tangled Chopsticks','Steamy Dragonfly'], tag:['NOODLE HOUSE','HAND PULLED','HOT BOWLS'] },
+    BBQ:      { names:['Ember & Hollow','Cinderhaus BBQ','Sooty Boot Smokehouse','Brisket Brigade','Pitmaster Pelican','Slow Ridge Smokers'], tag:['SMOKED DAILY','RIBS & BRISKET','SLOW COOKED'] },
+    CREPES:   { names:['Crêpe de Lune','Mademoiselle Galette','Fold & Flambé','Rue Violette','Petite Crêpe Cabane'], tag:['SWEET & SAVORY','CRÊPERIE','BONJOUR'] },
+    CAFE:     { names:['Kettleberry Coffee','Owlwood Espresso','Drizzle & Drift','Tamper & Tea','Quill Roasters','Percolate Parlor','Mellow Moth Café'], tag:['COFFEE & TEA','FRESH ROASTED','OPEN EARLY'] },
+    OYSTERS:  { names:['Brine & Barnacle','The Pearl Pail','Tidepool Table','Shellwright Raw Bar','Gull & Grain'], tag:['RAW BAR','FRESH CATCH','SEAFOOD'] },
+    DINER:    { names:['Moonbeam Diner','Chrome Kettle Diner','Jukebox Junction Diner','Cherry Pie Pit Stop','Tailfin Diner','Sunnyside Skillet'], tag:['OPEN 24 HOURS','ALL-DAY BREAKFAST','MILKSHAKES'] },
+    BISTRO:   { names:['Bistro Verjuice','Chez Aurélien','Le Mortier Doré','Café Perle Noire','Thyme Fable Bistro','Cassis & Cloche'], tag:['FARM TO TABLE','WINE BAR','CHEF’S TABLE'] },
+    GREEK:    { names:['Kyma Taverna','Meltemi Grill','Ouzo & Olive Tavern','Platanos Kitchen','Pelagos Meze','Aegean Ember'], tag:['GYROS & MEZE','MEDITERRANEAN','OPA!'] }
   }
 };
 const BRAND_FONTS = [
   'bold 50px sans-serif', 'italic bold 50px Georgia, serif', 'bold 48px "Trebuchet MS", sans-serif',
   'bold 46px "Courier New", monospace', '900 52px Impact, "Arial Black", sans-serif', 'bold 50px "Palatino Linotype", Palatino, serif'
 ];
+const storefronts = [];     // every shop/restaurant frontage you can walk into: {name,cat,restaurant,cx,cz,nx,nz,ax,lw,P,wall,accent,tag}
 const brandState = { usedNames:new Set(), usedSchemes:[], catCount:{}, placed:[] };
 
 function _hsl(h,s,l){ return 'hsl('+((h%360+360)%360).toFixed(0)+','+s.toFixed(0)+'%,'+l.toFixed(0)+'%)'; }
@@ -5814,7 +5817,7 @@ function makeBrand(wx,wz,restaurant){
   for(let i=0;i<8;i++){ ax.fillStyle = i&1 ? sc.awB : sc.awA; ax.fillRect(i*8,0,8,16); }
   const at = new THREE.CanvasTexture(awc); at.wrapS = THREE.RepeatWrapping; at.repeat.set(5,1);
   return {
-    name, cat,
+    name, cat, tag,
     signMat: new THREE.MeshBasicMaterial({ map:t }),
     awningMat: new THREE.MeshStandardMaterial({ map:at, roughness:0.85, side:THREE.DoubleSide }),
     wall: sc.wallHex, accent: sc.accentHex
@@ -5956,6 +5959,7 @@ function buildStoreSegment(cx,cz,ix,iz,alongX,segCenter,segHalf,restaurant){
   }
   registerBuilding({ x:bx, z:bz, hx:hxW, hz:hzW, height, ix, iz, dist:'downtown', isStore:true,
                      curb:{ x:segC.x+n.x*curbD, z:segC.z+n.z*curbD } });
+  storefronts.push({ name:kind.name, cat:kind.cat, tag:kind.tag, restaurant:!!restaurant, cx:segC.x, cz:segC.z, nx:n.x, nz:n.z, ax:alongX, lw, P, wall:kind.wall, accent:kind.accent });
   const g = buildStorefront(bx,bz,theta,lw,bd,height,color,kind);
   if(restaurant) buildPatio(g,bx,bz,theta,lw,bd,P,kind);
 }
@@ -7769,7 +7773,7 @@ function toggleFoot(){
     const d = Math.hypot(player.x-foot.vx, player.z-foot.vz);
     if(dive.on){ toast('Open your parachute with H!','bad'); return; }
     if(foot.air){ toast('Your helicopter is still coming down on autopilot…', null); return; }
-    if(d>5.5){ toast('Too far from your vehicle — run back to the 🚗 marker','bad'); return; }
+    if(d>8){ toast('Too far from your vehicle — run back to the 🚗 marker','bad'); return; }
     boardVehicle();
     toast('🚗 Back behind the wheel','good');
     return;
@@ -7787,19 +7791,40 @@ function toggleFoot(){
   foot.beacon = makeBeacon(foot.vx, foot.vz, 0x35a7ff, '🚗', 0);
   toast('🚶 On foot! Deliver the pizza, then press F by your 🚗 to drive again','good');
 }
+// Nearest point to (x,z) that is at least `clear` metres from every building (and on allowed ground).
+function clearSpot(x,z,clear){
+  const ok = (px,pz)=>{
+    for(let i=0;i<buildings.length;i++){
+      const b = buildings[i];
+      if(Math.abs(px-b.x) < b.hx+clear && Math.abs(pz-b.z) < b.hz+clear) return false;
+    }
+    return groundAllowed(px,pz);
+  };
+  if(ok(x,z)) return {x,z};
+  for(let r=1.5; r<=90; r+=1.5){
+    const n = Math.max(12, Math.round(r*1.6)), off = r*0.37;
+    for(let k=0;k<n;k++){
+      const a = off + k*Math.PI*2/n, px = x+Math.cos(a)*r, pz = z+Math.sin(a)*r;
+      if(ok(px,pz)) return {x:px,z:pz};
+    }
+  }
+  return {x,z};
+}
 // After you bail out, the helicopter flies itself down (drifting clear of any rooftop first).
 function updateParkedHeli(dt){
   if(!foot.air) return;
-  const gy = terrainHeightAt(foot.vx,foot.vz);
-  for(let i=0;i<buildings.length;i++){
-    const b = buildings[i], dx = foot.vx-b.x, dz = foot.vz-b.z;
-    if(Math.abs(dx)<b.hx+3.5 && Math.abs(dz)<b.hz+3.5 && foot.vy < terrainHeightAt(b.x,b.z)+b.height+8){
-      const ex = b.hx+3.5-Math.abs(dx), ez = b.hz+3.5-Math.abs(dz);
-      if(ex<ez) foot.vx += Math.sign(dx||1)*6*dt; else foot.vz += Math.sign(dz||1)*6*dt;
-      break;
+  // Glide to a landing spot well clear of every building (rotor room), arriving just as it touches down.
+  if(!foot.tgt) foot.tgt = clearSpot(foot.vx, foot.vz, 7);
+  let gy = terrainHeightAt(foot.vx,foot.vz);
+  { const dx = foot.tgt.x-foot.vx, dz = foot.tgt.z-foot.vz, dist = Math.hypot(dx,dz);
+    if(dist > 0.05){
+      const tLeft = Math.max(0.4, (foot.vy-gy)/7), step = Math.min(dist, Math.max(4, dist/tLeft)*dt);
+      foot.vx += dx/dist*step; foot.vz += dz/dist*step;
     }
-  }
+    if(foot.beacon){ foot.beacon.position.x = foot.vx; foot.beacon.position.z = foot.vz; }
+    gy = terrainHeightAt(foot.vx,foot.vz); }
   foot.vy = Math.max(gy, foot.vy - 7*dt);
+  if(foot.vy <= gy+0.01 && Math.hypot(foot.tgt.x-foot.vx, foot.tgt.z-foot.vz) > 0.3){ foot.vx = foot.tgt.x; foot.vz = foot.tgt.z; }
   if(foot.vy <= gy+0.01) foot.air = false;
 }
 function boardVehicle(){
@@ -7825,7 +7850,7 @@ function isAirNow(){ return !foot.on && !!vehicleDefs[state.currentVehicle].isAi
 function startSkydive(){
   if(loadLocked()){ toast('Wait for the chef to finish loading! 👨‍🍳', null); return; }
   foot.on = true; foot.air = true;
-  foot.vx = player.x; foot.vz = player.z; foot.vang = player.angle;
+  foot.vx = player.x; foot.vz = player.z; foot.vang = player.angle; foot.tgt = null;
   foot.vy = terrainHeightAt(player.x,player.z) + player.alt;
   dive.on = true; dive.chute = false; dive.y = foot.vy; dive.vy = 0; dive.h = player.alt;
   const sg = player.speed >= 0 ? 1 : -1;
@@ -7899,6 +7924,8 @@ function landDive(v, roof, floor){
     const dx = player.x-roof.x, dz = player.z-roof.z;
     const ex = roof.hx-Math.abs(dx), ez = roof.hz-Math.abs(dz);
     if(ex<ez) player.x = roof.x + Math.sign(dx||1)*(roof.hx+1.2); else player.z = roof.z + Math.sign(dz||1)*(roof.hz+1.2);
+    const cs = clearSpot(player.x, player.z, 3.5);        // never end up beside (or inside) another building
+    player.x = cs.x; player.z = cs.z; player._sx = cs.x; player._sz = cs.z;
     toast('🏢 Landed on a rooftop — taking the stairs down','good');
   }
   if(v < 9 || (chuted && v < 14)){ toast(dive_msgSoft(v),'good'); return; }      // a canopy absorbs the 11 m/s descent
@@ -9572,6 +9599,21 @@ function districtLabel(d){
 // the streets are a grid), instead of by whichever pizza is coldest. Up to 7 orders are solved exactly;
 // beyond that it falls back to nearest-neighbour. The plan refreshes as you drive.
 let _plan = [], _planKey = '', _planT = 0;
+// Real road distance between two points (A* over the street grid, so rivers/bridges/closed roads count).
+// Cached per node pair for a few seconds; returns {path, len} with len in street blocks.
+const _legCache = new Map(); let _legCacheT = 0;
+function legBetween(a,b){
+  const now = performance.now();
+  if(now-_legCacheT > 8000 || _legCache.size > 300){ _legCache.clear(); _legCacheT = now; }
+  const sn = worldToNode(a.x,a.z), en = worldToNode(b.x,b.z), k = sn.c+','+sn.r+'>'+en.c+','+en.r;
+  let v = _legCache.get(k);
+  if(!v){
+    const path = aStar(sn.c,sn.r,en.c,en.r);
+    v = { path, len: path ? path.length : 500 + Math.abs(a.x-b.x)/10 + Math.abs(a.z-b.z)/10 };
+    _legCache.set(k,v);
+  }
+  return v;
+}
 function planStops(){
   const os = state.orders;
   if(!os.length){ _plan = []; _planKey = ''; return _plan; }
@@ -9580,8 +9622,11 @@ function planStops(){
   if(key===_planKey && nowT-_planT<500 && _plan.length===os.length) return _plan;
   const prevFirst = (key===_planKey && _plan.length) ? _plan[0] : null;
   _planKey = key; _planT = nowT;
-  const d = (ax,az,bx,bz)=>Math.abs(ax-bx)+Math.abs(az-bz);
   const n = os.length;
+  // Up to 5 stops are costed on the real road network; bigger loads fall back to grid distance.
+  const road = n<=5;
+  const d = road ? (ax,az,bx,bz)=>legBetween({x:ax,z:az},{x:bx,z:bz}).len
+                 : (ax,az,bx,bz)=>(Math.abs(ax-bx)+Math.abs(az-bz))/10;
   let best = null, bestCost = Infinity;
   if(n<=7){
     const used = new Array(n).fill(false), cur = [];
@@ -9592,7 +9637,7 @@ function planStops(){
         if(used[i]) continue;
         const p = os[i].dropPoint;
         // a small bias keeps the current next stop from flip-flopping between near-equal trips
-        const bias = (cur.length===0 && os[i]===prevFirst) ? -12 : 0;
+        const bias = (cur.length===0 && os[i]===prevFirst) ? -1.2 : 0;
         used[i] = true; cur.push(os[i]);
         rec(p.x,p.z,cost+d(x,z,p.x,p.z)+bias);
         cur.pop(); used[i] = false;
@@ -9676,7 +9721,7 @@ function unlockDistrict(key){
   SFX.unlock();
 }
 
-function resolveBoxCollision(px,pz,box,radius){
+function resolveBoxCollision(px,pz,box,radius,ox,oz){
   const closeX = Math.max(box.x-box.hx, Math.min(px, box.x+box.hx));
   const closeZ = Math.max(box.z-box.hz, Math.min(pz, box.z+box.hz));
   let dx = px-closeX, dz = pz-closeZ;
@@ -9684,11 +9729,19 @@ function resolveBoxCollision(px,pz,box,radius){
   if(distSq < radius*radius){
     let dist = Math.sqrt(distSq);
     if(dist < 0.0001){
-      const oxX = box.hx - Math.abs(px-box.x);
-      const oxZ = box.hz - Math.abs(pz-box.z);
-      if(oxX < oxZ){ dx = px>box.x ? oxX+radius : -(oxX+radius); dz = 0; }
-      else          { dx = 0; dz = pz>box.z ? oxZ+radius : -(oxZ+radius); }
-      dist = Math.abs(dx||dz);
+      // Centre is inside the box (very fast hit). Leave through the side the vehicle came in from
+      // (previous position, if given) — otherwise the nearest side — and move the FULL distance out.
+      let oxX = box.hx - Math.abs(px-box.x), oxZ = box.hz - Math.abs(pz-box.z), sx = px>box.x?1:-1, sz = pz>box.z?1:-1;
+      if(ox !== undefined){
+        const ex = Math.abs(ox-box.x)-box.hx, ez = Math.abs(oz-box.z)-box.hz;     // how far outside each face the old position was
+        if(ex > 0 || ez > 0){
+          if(ex >= ez){ sx = ox>box.x?1:-1; oxX = box.hx - (px-box.x)*sx; oxZ = 1e9; }
+          else        { sz = oz>box.z?1:-1; oxZ = box.hz - (pz-box.z)*sz; oxX = 1e9; }
+        }
+      }
+      if(oxX < oxZ){ dx = sx*(oxX+radius); dz = 0; dist = oxX+radius; }
+      else          { dx = 0; dz = sz*(oxZ+radius); dist = oxZ+radius; }
+      return { hit:true, nx:dx/dist, nz:dz/dist, push:dist };
     }
     const nx = dx/dist, nz = dz/dist;
     const push = radius-dist;
@@ -9980,7 +10033,7 @@ function breakdown(kind){
   const fee = full;                         // the whole bill; whatever you can't cover now goes on your tab
   state.pendingFee = fee;
   const payNow = Math.min(fee, state.money), onTab = fee-payNow;
-  document.getElementById('breakdown-title').textContent = died ? 'YOU DIED!' : 'BIKE BROKE DOWN!';
+  document.getElementById('breakdown-title').textContent = died ? 'YOU DIED!' : 'VEHICLE BROKE DOWN!';
   document.getElementById('breakdown-tag').textContent = died ? 'That landing was fatal. The hospital patched you up — and sent the bill.' : 'Too many crashes. The shop towed you back and patched it up.';
   document.getElementById('breakdown-label').textContent = died ? 'Hospital fee ' : 'Repair fee ';
   document.getElementById('breakdown-btn').innerHTML = died ? 'Pay &amp; Respawn' : 'Pay &amp; Get Back to It';
@@ -10173,6 +10226,17 @@ function update(dt){
     player.z += windZ*dt;
   }
 
+  // Eased rebound after a hard hit (see applyKnockback)
+  if(player._kbx || player._kbz){
+    if(foot.on){ player._kbx = player._kbz = 0; }
+    else {
+      player.x += player._kbx*dt; player.z += player._kbz*dt;
+      const dk = Math.exp(-3.2*dt);
+      player._kbx *= dk; player._kbz *= dk;
+      if(Math.abs(player._kbx)+Math.abs(player._kbz) < 0.05) player._kbx = player._kbz = 0;
+    }
+  }
+
   // Swept check against buildings. At heli / boost speed one frame can move 10-20 m — enough to jump
   // clean over a small building's walls and pop out the other side (or get shoved out the wrong side).
   // Walk the path in short hops; if a hop lands inside a building, stop there so the normal
@@ -10225,17 +10289,19 @@ function update(dt){
   // it by holding the throttle. Not used for traffic (vehicles) or light
   // obstacles, which get their own, gentler responses below.
   function applyBounce(factor){
-    player.speed = -player.speed * factor;
+    player.speed = -player.speed * factor * 0.55;      // softer, slower recoil
   }
   // An immediate, guaranteed physical push backward (2.5-4m, along the
   // direction the car was actually facing) on top of whatever the box
   // resolution already did — makes a hard impact snap the car back
   // right away instead of only relying on the speed reversal to drift it
   // back over the next few frames.
-  function applyKnockback(){
-    const kb = 2.5 + Math.random()*1.5;
-    player.x -= Math.sin(player.angle)*kb;
-    player.z -= Math.cos(player.angle)*kb;
+  // Rebound: instead of teleporting the car back, give it a rebound velocity that
+  // eases out over ~1 s, so a hit reads as a soft bounce rather than a jump.
+  function applyKnockback(nx,nz){
+    const v = 3.2 + impactFrac*3.2;
+    if(nx === undefined){ nx = -Math.sin(player.angle); nz = -Math.cos(player.angle); }
+    player._kbx = nx*v; player._kbz = nz*v;
   }
 
   // A helicopter in the air flies clean over every ground-level obstacle
@@ -10249,25 +10315,25 @@ function update(dt){
     const heliHit = (res,msg,dmg)=>{
       player.x += res.nx*res.push; player.z += res.nz*res.push;
       cancelIntoWall(res.nx,res.nz);
-      if(!collided && state.invuln<=0){ applyDamage(dmg); state.invuln=0.6; SFX.crash(impactFrac); toast(msg,'bad'); applyBounce(0.55); applyKnockback(); }
+      if(!collided && state.invuln<=0){ applyDamage(dmg); state.invuln=0.6; SFX.crash(impactFrac); toast(msg,'bad'); applyBounce(0.55); applyKnockback(res.nx,res.nz); }
       collided = true;
     };
     for(let i=0;i<buildings.length;i++){
       const b = buildings[i];
       if(Math.abs(player.x-b.x)>b.hx+MARGIN || Math.abs(player.z-b.z)>b.hz+MARGIN) continue;
       if(hy > terrainHeightAt(b.x,b.z) + b.height + 4) continue;           // clears the roof (and its chimneys / aerials)
-      const res = resolveBoxCollision(player.x, player.z, b, pRad());
+      const res = resolveBoxCollision(player.x, player.z, b, pRad(), _px0, _pz0);
       if(res.hit) heliHit(res,'Crashed into a building! 🏢',8);
     }
     [[gateSuburbs,'suburbs'],[gateIndustrial,'industrial'],[gateHarbor,'harbor'],[gateOldtown,'oldtown']].forEach(([g,key])=>{
       if(!g || state.unlocked[key] || hy > 9) return;
-      const res = resolveBoxCollision(player.x, player.z, g, pRad());
+      const res = resolveBoxCollision(player.x, player.z, g, pRad(), _px0, _pz0);
       if(res.hit) heliHit(res,'That area is locked!',9);
     });
     for(let i=0;i<boundaryWalls.length;i++){
       const w = boundaryWalls[i];
       if(hy > 8 || Math.abs(player.x-w.x)>w.hx+MARGIN || Math.abs(player.z-w.z)>w.hz+MARGIN) continue;
-      const res = resolveBoxCollision(player.x, player.z, w, pRad());
+      const res = resolveBoxCollision(player.x, player.z, w, pRad(), _px0, _pz0);
       if(res.hit) heliHit(res,"That's the edge of town!",9);
     }
     const OB_H = { tree:8, rock:2, lamp:7, mailbox:2, cone:1.2, farm:14 };
@@ -10293,17 +10359,17 @@ function update(dt){
     const b = buildings[i];
     if(dive.on && dive.y > terrainHeightAt(b.x,b.z)+b.height+0.6) continue;     // falling past a roof, not into its wall
     if(Math.abs(player.x-b.x)>b.hx+MARGIN || Math.abs(player.z-b.z)>b.hz+MARGIN) continue;
-    const res = resolveBoxCollision(player.x, player.z, b, pRad());
+    const res = resolveBoxCollision(player.x, player.z, b, pRad(), _px0, _pz0);
     if(res.hit){
       player.x += res.nx*res.push; player.z += res.nz*res.push;
       cancelIntoWall(res.nx,res.nz);
-      if(!collided && state.invuln<=0){ applyDamage(8); state.invuln=0.6; SFX.crash(impactFrac); toast('Crashed into a building! 🏢','bad'); applyBounce(0.55); applyKnockback(); }
+      if(!collided && state.invuln<=0){ applyDamage(8); state.invuln=0.6; SFX.crash(impactFrac); toast('Crashed into a building! 🏢','bad'); applyBounce(0.55); applyKnockback(res.nx,res.nz); }
       collided = true;
     }
   }
   [[gateSuburbs,'suburbs'],[gateIndustrial,'industrial'],[gateHarbor,'harbor'],[gateOldtown,'oldtown']].forEach(([g,key])=>{
     if(!g || state.unlocked[key]) return;
-    const res = resolveBoxCollision(player.x, player.z, g, pRad());
+    const res = resolveBoxCollision(player.x, player.z, g, pRad(), _px0, _pz0);
     if(res.hit){
       player.x += res.nx*res.push; player.z += res.nz*res.push;
       cancelIntoWall(res.nx,res.nz);
@@ -10314,7 +10380,7 @@ function update(dt){
   for(let i=0;i<riverWalls.length;i++){
     const w = riverWalls[i];
     if(Math.abs(player.x-w.x)>w.hx+MARGIN || Math.abs(player.z-w.z)>w.hz+MARGIN) continue;
-    const res = resolveBoxCollision(player.x, player.z, w, pRad());
+    const res = resolveBoxCollision(player.x, player.z, w, pRad(), _px0, _pz0);
     if(res.hit){
       player.x += res.nx*res.push; player.z += res.nz*res.push;
       cancelIntoWall(res.nx,res.nz);
@@ -10325,7 +10391,7 @@ function update(dt){
   for(let i=0;i<boundaryWalls.length;i++){
     const w = boundaryWalls[i];
     if(Math.abs(player.x-w.x)>w.hx+MARGIN || Math.abs(player.z-w.z)>w.hz+MARGIN) continue;
-    const res = resolveBoxCollision(player.x, player.z, w, pRad());
+    const res = resolveBoxCollision(player.x, player.z, w, pRad(), _px0, _pz0);
     if(res.hit){
       player.x += res.nx*res.push; player.z += res.nz*res.push;
       cancelIntoWall(res.nx,res.nz);
@@ -10504,7 +10570,7 @@ function update(dt){
       if(state.invuln<=0){
         applyDamage(c.dmg); state.invuln=0.6;
         SFX.crash(impactFrac, true);
-        applyKnockback();
+        applyKnockback(res.nx,res.nz);
         toast(c.type==='truck' ? 'Crashed into a truck! 🚚' : 'Crashed into traffic! 🚗', 'bad');
         tryGoWanted(); // reckless driving — a nearby patrol car may give chase
       }
@@ -10976,7 +11042,7 @@ function updateRival(dt){
   rival.wheels.forEach(w=>{ w.rotation.x += wheelSpin; });
 }
 
-let _pathCache=null, _pathTargetKey='', _pathFrame=0, _mmFrame=0;
+let _legsCache=[], _pathCache=null, _pathTargetKey='', _pathFrame=0, _mmFrame=0;
 function getRoutePath(){
   _mmFrame++;
   // On an emergency shift the route leads to the emergency (and to the hospital once the patient is aboard);
@@ -10984,14 +11050,19 @@ function getRoutePath(){
   if(duty.on && !duty.mission) return {path:null, tgt:{x:0,z:0}};
   const urgent = duty.on ? null : mostUrgentOrder();
   const tgt = duty.on ? duty.mission.target : urgent ? urgent.dropPoint : {x:0,z:0};
-  const tgtKey=`${Math.round(tgt.x)},${Math.round(tgt.z)}`;
+  const tgtKey=`${Math.round(tgt.x)},${Math.round(tgt.z)}`+(duty.on?'':'|'+planStops().map(o=>Math.round(o.dropPoint.x)+','+Math.round(o.dropPoint.z)).join(';'));
   if(tgtKey!==_pathTargetKey || _mmFrame-_pathFrame>20){
     _pathTargetKey=tgtKey; _pathFrame=_mmFrame;
     const sn=worldToNode(player.x,player.z);
     const en=worldToNode(tgt.x,tgt.z);
     _pathCache=aStar(sn.c,sn.r,en.c,en.r);
+    _legsCache=[];
+    if(!duty.on && state.orders.length>1){
+      const pl=planStops();
+      for(let i=1;i<pl.length;i++) _legsCache.push({path:legBetween(pl[i-1].dropPoint,pl[i].dropPoint).path, from:pl[i-1].dropPoint, to:pl[i].dropPoint});
+    }
   }
-  return {path:_pathCache, tgt};
+  return {path:_pathCache, tgt, legs:duty.on?[]:_legsCache};
 }
 
 const minimapCnv = document.getElementById('minimap');
@@ -11174,7 +11245,24 @@ function drawMinimap(){
     mctx.font = '13px sans-serif'; mctx.textAlign = 'center'; mctx.fillStyle = '#fff'; mctx.fillText('🚦',gx,gz+5);
   }
 
-  const {path:routePath, tgt:routeTgt} = getRoutePath();
+  const {path:routePath, tgt:routeTgt, legs:routeLegs} = getRoutePath();
+  // Later stops of the planned trip: a fainter dashed line from stop to stop
+  if(routeLegs && routeLegs.length){
+    mctx.lineCap='round'; mctx.lineJoin='round';
+    for(const lg of routeLegs){
+      if(!lg.path || !lg.path.length) continue;
+      const lp=[[mapX(lg.from.x),mapZ(lg.from.z)]];
+      for(const n of lg.path) lp.push([mapX(nodeX(n.c)),mapZ(nodeZ(n.r))]);
+      lp.push([mapX(lg.to.x),mapZ(lg.to.z)]);
+      for(const [col,w,dash] of [['rgba(255,255,255,0.85)',4.5,[]],['rgba(66,133,244,0.6)',2.4,[4,3]]]){
+        mctx.strokeStyle=col; mctx.lineWidth=w; mctx.setLineDash(dash);
+        mctx.beginPath(); mctx.moveTo(lp[0][0],lp[0][1]);
+        for(let i=1;i<lp.length;i++) mctx.lineTo(lp[i][0],lp[i][1]);
+        mctx.stroke();
+      }
+    }
+    mctx.setLineDash([]);
+  }
   if(routePath && routePath.length>0){
     const rpx=mapX(player.x), rpz=mapZ(player.z);
     const rtx=mapX(routeTgt.x), rtz=mapZ(routeTgt.z);
@@ -11316,7 +11404,7 @@ function drawMinimap(){
 
 function updateHUD(){
   hudText('money-text', '$'+state.money.toFixed(2));
-  hudText('rating-text', customerRating()==null ? '' : '⭐ '+customerRating().toFixed(1));
+  hudText('rating-text', customerRating()==null ? '⭐ New' : '⭐ '+customerRating().toFixed(1));
   hudStyle('debt-row','display', (state.debt||0)>0.005 ? 'block' : 'none');
   hudText('debt-text', '$'+(state.debt||0).toFixed(2));
   hudText('speed-num', Math.round(Math.abs(player.speed)*3.4));
@@ -12213,23 +12301,74 @@ const interior = { on:false, key:null, room:null, ret:null, near:null, rooms:{},
 function _roomZ(){ return FAR_Z1 + 260; }
 const ROOM_Y = 400;       // the rooms float high above the world, clear of the ground, the farmland and the weather
 const ROOM_DEFS = {
+  store:    { ox:360, w:20, d:15, name:'Store' },
   shop:     { ox:0,   w:22, d:16, name:"Tony's Pizza" },
   hospital: { ox:120, w:24, d:16, name:'County General' },
   fire:     { ox:240, w:26, d:18, name:'Firehouse 7' }
 };
+
+// What each kind of store sells: [icon, name, price $]. Food & drink also give a short speed boost.
+const STORE_PRODUCTS = {
+  BAKERY:[['🍞','Sourdough loaf',6],['🥐','Butter croissant',4],['🍰','Cake slice',8]],
+  BOOKS:[['📖','Paperback novel',12],['🗺️','Town map',5],['📚','Cookbook',18]],
+  PHARMACY:[['💊','Vitamin tonic',9],['🩹','Bandage kit',6],['🍬','Cough drops',3]],
+  FLOWERS:[['🌹','Single rose',4],['💐','Daisy bouquet',15],['🪴','Potted fern',12]],
+  DELI:[['🥪','Pastrami on rye',11],['🥒','Pickle jar',5],['🧀','Cheese wedge',9]],
+  BARBER:[['✂️','Quick trim',15],['🪒','Hot-towel shave',22],['🧴','Beard oil',12]],
+  TOYS:[['🤖','Wind-up robot',14],['🪁','Kite',9],['🧩','Jigsaw puzzle',16]],
+  RECORDS:[['💿','Vinyl LP',20],['📼','Mixtape cassette',8],['🖼️','Gig poster',6]],
+  GROCER:[['🍎','Bag of apples',5],['🧃','Fresh juice',4],['🥕','Veggie box',14]],
+  BOUTIQUE:[['🧣','Silk scarf',28],['🕶️','Sunglasses',22],['🧤','Leather gloves',35]],
+  HARDWARE:[['🔨','Claw hammer',16],['📏','Tape measure',8],['🧰','Toolbox',39]],
+  BIKES:[['🔔','Bike bell',6],['⛑️','Helmet',30],['🛞','Inner tube',9]],
+  SUSHI:[['🍣','Salmon roll',12],['🫛','Edamame',5],['🍱','Bento box',18]],
+  TACOS:[['🌮','Taco trio',9],['🍅','Chips & salsa',6],['🥛','Horchata',4]],
+  BURGERS:[['🍔','Cheeseburger',9],['🍟','Fries',4],['🥤','Milkshake',6]],
+  TRATTORIA:[['🍝','Spaghetti',14],['🥖','Garlic bread',5],['🍮','Tiramisu',8]],
+  NOODLES:[['🍜','Ramen bowl',12],['🥟','Dumplings',7],['🧋','Bubble tea',5]],
+  BBQ:[['🍖','Rack of ribs',19],['🥪','Pulled-pork bun',10],['🌽','Corn on the cob',4]],
+  CREPES:[['🥞','Chocolate crêpe',7],['🧀','Ham & cheese galette',9],['🍋','Lemon-sugar crêpe',5]],
+  CAFE:[['☕','Espresso',3],['🥛','Latte',5],['🧁','Blueberry muffin',4]],
+  OYSTERS:[['🦪','Half-dozen oysters',18],['🍲','Clam chowder',9],['🦞','Lobster roll',24]],
+  DINER:[['🥞','Pancake stack',8],['🍔','Patty melt',11],['🥤','Chocolate shake',6]],
+  BISTRO:[['🍲','Soup of the day',8],['🥩','Steak frites',26],['🍮','Crème brûlée',9]],
+  GREEK:[['🥙','Gyro wrap',10],['🥗','Greek salad',9],['🍯','Baklava',5]]
+};
+const STORE_EATS = new Set(['BAKERY','DELI','GROCER','SUSHI','TACOS','BURGERS','TRATTORIA','NOODLES','BBQ','CREPES','CAFE','OYSTERS','DINER','BISTRO','GREEK']);
+function buyItem(sf, it){
+  const [icon,name,price] = it;
+  if(state.money < price){ toast('Not enough cash for the '+name+' — it\'s $'+price, 'bad'); return; }
+  state.money -= price; saveProgress(); SFX.reward();
+  if(STORE_EATS.has(sf.cat)){
+    state.buffT = Math.max(state.buffT||0, 60);
+    toast(icon+' '+name+' — $'+price+'. Tasty! +12% speed for 60 s', 'good');
+  } else toast(icon+' Bought '+name+' for $'+price+' at '+sf.name, 'good');
+}
+function storeAt(px,pz){
+  let best = null, bs = 1e9;
+  for(let i=0;i<storefronts.length;i++){
+    const f = storefronts[i], dx = px-f.cx, dz = pz-f.cz;
+    if(dx*dx+dz*dz > 8100) continue;
+    const along = f.ax ? dx : dz, across = dx*f.nx+dz*f.nz;
+    if(Math.abs(along) < f.lw && across > BLOCK_HALF-f.P-1.5 && across < BLOCK_HALF+SIDEWALK_W+1.5){
+      const sc = Math.abs(along)/f.lw; if(sc < bs){ bs = sc; best = f; }
+    }
+  }
+  return best;
+}
 function _canvasTex(w,h,draw){ const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'),w,h); const t = new THREE.CanvasTexture(c); t.anisotropy = 4; return t; }
 function _rbox(g,w,h,d,x,y,z,mat){ const m = new THREE.Mesh(new THREE.BoxGeometry(w,h,d), mat); m.position.set(x,y+h/2,z); g.add(m); return m; }
 function _rcyl(g,rt,rb,h,x,y,z,mat,seg){ const m = new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,seg||14), mat); m.position.set(x,y+h/2,z); g.add(m); return m; }
 function _rplane(g,w,h,x,y,z,mat,ry){ const m = new THREE.Mesh(new THREE.PlaneGeometry(w,h), mat); m.position.set(x,y,z); if(ry) m.rotation.y = ry; g.add(m); return m; }
 function _glow(hex,k){ return new THREE.MeshStandardMaterial({ color:hex, emissive:hex, emissiveIntensity:k||0.9, roughness:0.5 }); }
 
-function buildRoom(key){
+function buildRoom(key, opts){
   const D = ROOM_DEFS[key], g = new THREE.Group(), RZ = _roomZ();
   g.position.set(D.ox, ROOM_Y, RZ);
   const W = D.w, Dp = D.d, cols = [], spots = [], npcs = [];
   const col = (lx,lz,hx,hz)=>cols.push({ x:D.ox+lx, z:RZ+lz, hx, hz });
-  const wallC = { shop:0xe8cf9c, hospital:0xc9e3d8, fire:0xcfc9bd }[key];
-  const trimC = { shop:0xb83a2b, hospital:0x4a9c86, fire:0xb5342a }[key];
+  const wallC = opts ? opts.sf.wall : { shop:0xe8cf9c, hospital:0xc9e3d8, fire:0xcfc9bd }[key];
+  const trimC = opts ? opts.sf.accent : { shop:0xb83a2b, hospital:0x4a9c86, fire:0xb5342a }[key];
   const wallM = dMat(wallC,0.9), trimM = dMat(trimC,0.7), darkM = dMat(0x2b2d33,0.8), woodM = dMat(0x8a5a3c,0.8), steelM = dMat(0xb8bec7,0.35,0.6);
   // surrounding apron so the void is never visible
   _rplane(g,400,400,0,-0.03,0,new THREE.MeshStandardMaterial({color:0x4c5560,roughness:1}),0).rotation.x = -Math.PI/2;
@@ -12237,7 +12376,7 @@ function buildRoom(key){
   const floorTex = _canvasTex(256,256,(c,w,h)=>{
     const cell = w/2;
     for(let i=0;i<2;i++) for(let j=0;j<2;j++){
-      c.fillStyle = ((i+j)%2) ? { shop:'#f4ead2', hospital:'#eef3f1', fire:'#9a9a9a' }[key] : { shop:'#b83a2b', hospital:'#cfe3dc', fire:'#8a8a8a' }[key];
+      c.fillStyle = opts ? ((i+j)%2 ? '#f1e8d6' : '#'+opts.sf.accent.toString(16).padStart(6,'0')) : ((i+j)%2) ? { shop:'#f4ead2', hospital:'#eef3f1', fire:'#9a9a9a' }[key] : { shop:'#b83a2b', hospital:'#cfe3dc', fire:'#8a8a8a' }[key];
       c.fillRect(i*cell,j*cell,cell,cell);
     }
   });
@@ -12350,6 +12489,60 @@ function buildRoom(key){
     plant(-12,7);
     spots.push({ lx:5.2, lz:-2.0, r:2.2, label:'🚒 Clock in — Fire Engine shift', fn:()=>startDutyFromRoom('fire') });
   }
+
+  if(key==='store'){
+    const sf = opts.sf, items = STORE_PRODUCTS[sf.cat] || STORE_PRODUCTS.CAFE;
+    const css = h=>'#'+h.toString(16).padStart(6,'0');
+    // shop sign on the back wall
+    const sign = _canvasTex(512,128,(c,w,h)=>{
+      c.fillStyle = css(sf.accent); c.fillRect(0,0,w,h); c.strokeStyle='#fff'; c.lineWidth=6; c.strokeRect(8,8,w-16,h-16);
+      c.fillStyle='#fff'; c.textAlign='center'; c.textBaseline='middle';
+      let fs = 54; c.font = 'bold '+fs+'px system-ui,sans-serif'; while(c.measureText(sf.name).width > w-50 && fs>22){ fs -= 3; c.font = 'bold '+fs+'px system-ui,sans-serif'; }
+      c.fillText(sf.name, w/2, h*0.42); c.font='bold 20px system-ui,sans-serif'; c.globalAlpha=0.9; c.fillText(sf.tag, w/2, h*0.78);
+    });
+    _rplane(g,8,2,0,2.7,-Dp/2+0.03,new THREE.MeshBasicMaterial({map:sign}));
+    // price board
+    const board = _canvasTex(256,200,(c,w,h)=>{
+      c.fillStyle='#22262e'; c.fillRect(0,0,w,h); c.strokeStyle='#f4c24d'; c.lineWidth=6; c.strokeRect(5,5,w-10,h-10);
+      c.fillStyle='#f4c24d'; c.font='bold 26px system-ui,sans-serif'; c.textAlign='center'; c.fillText('MENU / PRICES',w/2,40);
+      c.fillStyle='#f5efe1'; c.font='19px system-ui,sans-serif';
+      items.forEach((it,i)=>{ c.textAlign='left'; c.fillText(it[0]+' '+it[1],16,82+i*36); c.textAlign='right'; c.fillText('$'+it[2],w-16,82+i*36); });
+    });
+    _rplane(g,3.4,2.65,-7.2,2.3,-Dp/2+0.03,new THREE.MeshBasicMaterial({map:board}));
+    // counter, register, clerk
+    _rbox(g,12.6,1.1,1.4,0,0,-3.4,dMat(trimC,0.7)); _rbox(g,12.8,0.12,1.7,0,1.1,-3.4,dMat(0xf1e8d6,0.5)); col(0,-3.4,6.4,0.85);
+    _rbox(g,0.9,0.5,0.7,5.4,1.22,-3.4,darkM); _rbox(g,0.7,0.35,0.05,5.4,1.6,-3.7,_glow(0x7fe3a0,0.6));
+    npc(4.6,-5.2,{});
+    // each product on the counter: a little card standing up with icon, name and price
+    items.forEach((it,i)=>{
+      const lx = -4.2+i*4.2;
+      const card = _canvasTex(256,256,(c,w,h)=>{
+        c.fillStyle='rgba(255,255,255,0.0)'; c.clearRect(0,0,w,h);
+        c.fillStyle='#fffaf0'; c.strokeStyle=css(sf.accent); c.lineWidth=8; c.beginPath(); c.roundRect ? c.roundRect(10,10,w-20,h-20,26) : c.rect(10,10,w-20,h-20); c.fill(); c.stroke();
+        c.textAlign='center'; c.font='96px system-ui,sans-serif'; c.fillStyle='#000'; c.fillText(it[0],w/2,120);
+        c.fillStyle='#22262e'; let fs=26; c.font='bold '+fs+'px system-ui,sans-serif'; while(c.measureText(it[1]).width>w-40 && fs>14){ fs-=2; c.font='bold '+fs+'px system-ui,sans-serif'; }
+        c.fillText(it[1],w/2,164); c.fillStyle=css(sf.accent); c.font='bold 44px system-ui,sans-serif'; c.fillText('$'+it[2],w/2,222);
+      });
+      _rplane(g,1.7,1.7,lx,2.05,-3.4,new THREE.MeshBasicMaterial({map:card,transparent:true}));
+      _rbox(g,0.7,0.12,0.5,lx,1.22,-3.0,_glow(sf.accent,0.5));
+      spots.push({ lx, lz:-1.9, r:1.8, label: it[0]+' '+it[1]+' — $'+it[2], fn:()=>buyItem(sf,it) });
+    });
+    // shelves down the side walls, stocked in the shop's colours
+    [-1,1].forEach(sg=>{
+      for(let r=0;r<2;r++){
+        _rbox(g,0.5,0.1,6.5,sg*(W/2-0.45),1.1+r*1.1,1.2,woodM);
+        for(let k=0;k<9;k++) _rbox(g,0.36,0.5,0.4,sg*(W/2-0.45),1.2+r*1.1,-1.8+k*0.7,dMat([trimC,0xf4c24d,0xfaf3e0,0x3f8a4a][(k+r)%4],0.7));
+      }
+      col(sg*(W/2-0.5),1.2,0.4,3.3);
+    });
+    if(sf.restaurant){
+      [[-5.5,3.2],[0,3.8],[5.5,3.2]].forEach(([x,z])=>{ table(x,z,0.9,0.78); stool(x-1.2,z,trimM); stool(x+1.2,z,trimM); });
+    } else {
+      _rbox(g,2.4,1.0,1.2,-5.5,0,3.2,dMat(trimC,0.7)); col(-5.5,3.2,1.3,0.7); _rbox(g,2.4,1.0,1.2,5.5,0,3.2,dMat(trimC,0.7)); col(5.5,3.2,1.3,0.7);
+      for(let k=0;k<5;k++){ _rbox(g,0.4,0.4,0.4,-6.4+k*0.45,1.0,3.2,dMat([0xf4c24d,0xfaf3e0,0x3f8a4a,0xc8412f,0x4d8fe3][k],0.7)); _rbox(g,0.4,0.4,0.4,4.6+k*0.45,1.0,3.2,dMat([0x4d8fe3,0xc8412f,0x3f8a4a,0xfaf3e0,0xf4c24d][k],0.7)); }
+    }
+    plant(-9,-6); plant(9,5.8);
+  }
   g.visible = false; scene.add(g);
   return { key, g, cols, spots, npcs, W, D:Dp, ox:D.ox, RZ };
 }
@@ -12376,9 +12569,27 @@ function enterInterior(key){
   player.x = R.ox; player.z = R.RZ + R.D/2 - 2.2; player.angle = Math.PI; player.speed = 0; player._sx = player.x; player._sz = player.z;
   toast('🚪 '+ROOM_DEFS[key].name, null);
 }
+function disposeStoreRoom(){
+  const R = interior.rooms.store; if(!R) return;
+  scene.remove(R.g);
+  R.g.traverse(o=>{ if(o.geometry) o.geometry.dispose(); if(o.material && o.material.map && o.material.map.isCanvasTexture) o.material.map.dispose(); });
+  delete interior.rooms.store;
+}
+function enterStore(sf){
+  if(!canEnterNow()){ toast('Not now — too much going on outside 🚨', 'bad'); return; }
+  disposeStoreRoom();
+  ROOM_DEFS.store.name = sf.name;
+  const R = interior.rooms.store = buildRoom('store', { sf });
+  interior.on = true; interior.key = 'store'; interior.room = R;
+  interior.ret = { x:player.x, z:player.z, angle:player.angle };
+  R.g.visible = true;
+  player.x = R.ox; player.z = R.RZ + R.D/2 - 2.2; player.angle = Math.PI; player.speed = 0; player._sx = player.x; player._sz = player.z;
+  toast('🚪 '+sf.name+' — walk up to a product and press E to buy', null);
+}
 function leaveInterior(){
   if(!interior.on) return;
   const R = interior.room; if(R) R.g.visible = false;
+  if(interior.key==='store') disposeStoreRoom();
   interior.on = false; interior.room = null; interior.near = null;
   if(interior.ret){ player.x = interior.ret.x; player.z = interior.ret.z; player.angle = interior.ret.angle; player._sx = player.x; player._sz = player.z; }
   player.speed = 0; camState._init = false;
@@ -12406,6 +12617,7 @@ function stepInterior(dt, px0, pz0){
   player.speed = moving ? 4 : 0;
 }
 function updateInteriors(dt){
+  if(player.driver && player.driver.visible === foot.on) player.driver.visible = !foot.on;   // nobody left in the driver's seat while you are out walking
   const btn = document.getElementById('act-btn'); if(!btn) return;
   const t = performance.now()*0.003;
   // door rings
@@ -12418,7 +12630,7 @@ function updateInteriors(dt){
     });
   }
   interior.rings.forEach((r,i)=>{ const s = 1+0.08*Math.sin(t+i); r.scale.set(s,s,s); r.visible = !interior.on; });
-  if(state.buffT>0){ state.buffT -= dt; if(state.buffT<=0){ state.buffT = 0; toast('The sugar rush wore off 🍕', null); } }
+  if(state.buffT>0){ state.buffT -= dt; if(state.buffT<=0){ state.buffT = 0; toast('The snack buzz wore off 🍕', null); } }
   let label = '', act = null;
   if(interior.on && !foot.on){ interior.on = false; if(interior.room) interior.room.g.visible = false; interior.room = null; camState._init = false; }   // something put you back in the vehicle
   if(interior.on){
@@ -12432,6 +12644,7 @@ function updateInteriors(dt){
       const d = _doorOf(key); if(!d) continue;
       if(Math.hypot(player.x-d.x, player.z-d.z) < 3.4){ label = '🚪 Enter '+d.name; act = ()=>enterInterior(key); break; }
     }
+    if(!act){ const sf = storeAt(player.x, player.z); if(sf){ label = '🛍️ Go into '+sf.name; act = ()=>enterStore(sf); } }
   }
   interior.act = act;
   if(label!==interior.promptKey){
@@ -12480,6 +12693,8 @@ function renderSettings(){
     `<button class="btn basil" data-quality="1">${settings.quality==='low'?'LOW':'HIGH'}</button>`) +
     row('Lighting','Soft is the original pastel look. Balanced and Rich add contrast and deeper shadows so roofs, balconies and trim stand out.',
     `<button class="btn basil" data-look="1">${LOOKS[settings.look].name.toUpperCase()}</button>`);
+  document.getElementById('set-sound').innerHTML =
+    row('Radio only','Silences the engine, sirens, weather and every other game sound so you only hear the 📻 radio. Tap the radio button to pick a station.',tog('radioOnly',settings.radioOnly));
   document.getElementById('set-access').innerHTML =
     row('Reduce flashing','Lightning becomes a gentle glow and warning flashes stay steady.',tog('calm',settings.calm)) +
     row('Larger text','Makes the on-screen panels and menus bigger.',tog('bigText',settings.bigText)) +
@@ -12490,7 +12705,7 @@ function renderSettings(){
   const root = document.getElementById('settings-overlay');
   root.querySelectorAll('[data-quality]').forEach(b=>b.addEventListener('click',()=>{ settings.quality = settings.quality==='low'?'high':'low'; saveSettings(); applyQuality(); renderSettings(); }));
   root.querySelectorAll('[data-look]').forEach(b=>b.addEventListener('click',()=>{ const ks=Object.keys(LOOKS); settings.look = ks[(ks.indexOf(settings.look)+1)%ks.length]; saveSettings(); renderSettings(); }));
-  root.querySelectorAll('[data-tog]').forEach(b=>b.addEventListener('click',()=>{ const k=b.getAttribute('data-tog'); settings[k] = !settings[k]; saveSettings(); applyAccessibility(); renderSettings(); }));
+  root.querySelectorAll('[data-tog]').forEach(b=>b.addEventListener('click',()=>{ const k=b.getAttribute('data-tog'); settings[k] = !settings[k]; saveSettings(); applyAccessibility(); if(k==='radioOnly') SFX.applyRadioOnly(); renderSettings(); }));
   root.querySelectorAll('[data-bind]').forEach(b=>b.addEventListener('click',()=>{ captureAction = b.getAttribute('data-bind'); renderSettings(); }));
 }
 window.addEventListener('keydown', e=>{
@@ -12687,7 +12902,7 @@ const TUT_STEPS = [
     text:"Drive onto the <b>driveway</b> outside Tony's Pizza Shop — a glowing <b>green beacon</b> marks the spot, even through buildings. The shop itself is solid, so pull up alongside it rather than through it. A chef loads your pizza before you can leave.",
     check:()=>state.orders.length>0 },
   { title:"📦 Capacity",
-    text:"How many pizzas you carry depends on your vehicle — a scooter carries <b>one</b> at a time, a Delivery Van loads up to <b>four</b> in a single stop. Each pizza has its own address and its own freshness clock." },
+    text:"How many pizzas you carry depends on your vehicle — a scooter carries <b>one</b> at a time, a Delivery Van loads up to <b>four</b> in a single stop. Each pizza has its own address and its own freshness clock. With several pizzas aboard, the map works out the quickest route through all of them — numbered stops, a solid line to the next one and a dashed line onward." },
   { title:"⏱️ Deliver it!",
     text:"Follow the <b>arrow</b> above your vehicle and the <b>red beacon</b> — they always point to your drop-off (or back to the shop). The small <b>arrow in the pizza freshness box</b> shows which way to go: when it points <b>straight up</b>, you are heading the right way. Deliver before the <b>freshness meter</b> hits zero: fresher pizza pays better. Traffic brakes if you're in its way, but don't push your luck — hit things and your damage bar drops; break down and you pay a repair fee.",
     enter:()=>{ tut.ctx.d0 = state.deliveries; },
@@ -12734,7 +12949,7 @@ const TUT_STEPS = [
   { title:"🚶 Street life",
     text:"The streets are busier now. <b>Pedestrians</b> stop to look around, <b>cross at the junctions</b> when the signal is red for cars and no one is coming, and <b>run for the kerb</b> when you tear past at speed. Drivers <b>give way to people on the crossing</b>, and when you are on <b>🚨 emergency duty</b> the cars ahead of you in your lane <b>slow down and pull over</b> so you can get through." },
   { title:"🚪 Going inside",
-    text:"Hop out with <b>F</b> and walk up to a glowing <b>yellow ring</b> at the door of <b>Tony's Pizza</b>, <b>County General</b> or <b>Firehouse 7</b>, then press <b>E</b> (or tap the button) to go inside. Grab a <b>slice &amp; soda</b> from Tony for a short speed boost, or talk to the dispatcher at the hospital or the chief at the firehouse to <b>clock in for an emergency shift</b>. Walk back to the door mat to leave." },
+    text:"Hop out with <b>F</b> and walk up to a glowing <b>yellow ring</b> at the door of <b>Tony's Pizza</b>, <b>County General</b> or <b>Firehouse 7</b>, then press <b>E</b> (or tap the button) to go inside. Grab a <b>slice &amp; soda</b> from Tony for a short speed boost, or talk to the dispatcher at the hospital or the chief at the firehouse to <b>clock in for an emergency shift</b>. Walk back to the door mat to leave. <b>Every shop and restaurant</b> in town works too: hop out, stand on the pavement in front of one and press <b>E</b> to go in, then walk up to a product on the counter and press <b>E</b> to buy it at the listed price — food and drink give a short speed boost." },
   { title:"🏅 Career & achievements",
     text:"Every delivery earns <b>XP</b>. Climb from <b>Rookie</b> to <b>Pizza Legend</b>: each promotion pays a cash bonus and adds a permanent <b>tip bonus</b> to every order. Higher ranks unlock <b>🖌️ paint jobs</b> in the garage that recolour whatever you ride. Open <b>📊 Stats</b> to see your rank and the <b>🏆 achievements</b> — each one pays cash the moment you earn it." },
   { title:"🚁 Helicopters",
@@ -12888,7 +13103,7 @@ async function boot(){
    effects. Mute with the speaker button or the M key.
 ========================================================= */
 const SFX = (function(){
-  let ctx=null, master=null, comp=null, noiseBuf=null, muted=false;
+  let ctx=null, master=null, outG=null, comp=null, noiseBuf=null, muted=false;
   let engineStartAt=0, lastUnlock=0, frameN=0, P=null;
   try{ muted = localStorage.getItem('pizza-rush-muted')==='1'; }catch(e){}
   const VOL = 0.7;
@@ -12900,7 +13115,7 @@ const SFX = (function(){
     sportbike:  { idle:85, top:360, cut:[1100,3800], vol:1.0,  buzz:0.1  },
     pizzacar:   { idle:48, top:190, cut:[500,1800],  vol:0.9,  buzz:0.1  },
     deliveryvan:{ idle:38, top:130, cut:[350,1100],  vol:1.0,  buzz:0.35 },
-    musclecar:  { idle:34, top:165, cut:[400,1500],  vol:1.1,  buzz:0.45 }
+    musclecar:  { idle:26, top:122, cut:[260,950],   vol:1.3,  buzz:0.9, sub:0.55, lope:[6.5,22] }   // deep V8: lower pitch, darker tone, lumpy idle, extra sub-bass
   };
 
   function T(param, v, tc){ param.setTargetAtTime(v, ctx.currentTime, tc||0.06); }
@@ -12919,8 +13134,9 @@ const SFX = (function(){
     if(!AC) return;
     try{ ctx = new AC(); }catch(e){ ctx = null; return; }
     comp = ctx.createDynamicsCompressor();
-    master = ctx.createGain(); master.gain.value = muted ? 0 : VOL;
-    master.connect(comp); comp.connect(ctx.destination);
+    outG = ctx.createGain(); outG.gain.value = muted ? 0 : VOL;      // overall volume / mute
+    master = ctx.createGain(); master.gain.value = settings.radioOnly ? 0 : 1;   // all game sound effects (silenced by "Radio only")
+    master.connect(outG); outG.connect(comp); comp.connect(ctx.destination);
     const n = ctx.sampleRate*2;
     noiseBuf = ctx.createBuffer(1, n, ctx.sampleRate);
     const d = noiseBuf.getChannelData(0);
@@ -12945,7 +13161,8 @@ const SFX = (function(){
     e.filter.connect(e.gain); e.gain.connect(master);
     e.lfo = osc('sine', 12); e.depth = gain(0);
     e.lfo.connect(e.depth); e.depth.connect(e.gain.gain);
-    e.a.start(); e.b.start(); e.lfo.start();
+    e.sub = osc('sine', 20); e.subGain = gain(0); e.sub.connect(e.subGain); e.subGain.connect(e.filter);   // sub-bass layer (muscle car)
+    e.a.start(); e.b.start(); e.lfo.start(); e.sub.start();
 
     // --- your rotor (helicopter) ---
     const h = P.heli = {};
@@ -13199,7 +13416,9 @@ const SFX = (function(){
   }
   function radioApply(){
     if(!ctx) return;
-    if(!radio.bus){ radio.bus = ctx.createGain(); radio.bus.gain.value = 0.2; radio.bus.connect(master); }
+    if(!radio.bus){ radio.bus = ctx.createGain(); radio.bus.connect(outG); }
+    // The stations were nearly inaudible (lo-fi especially), so each gets its own make-up gain
+    radio.bus.gain.value = radio.idx ? [2.8, 1.3, 1.5][radio.idx-1] : 0.2;
     clearInterval(radio.timer); radio.timer = null;
     radio.step = 0; radio.nextT = 0;
     if(radio.idx){ radio.timer = setInterval(radioTick, 110); radioTick(); }
@@ -13209,13 +13428,15 @@ const SFX = (function(){
     radio.idx = (radio.idx+1)%(STATIONS.length+1);
     try{ localStorage.setItem(RADIO_KEY, String(radio.idx)); }catch(e){}
     radioApply();
+    if(radio.idx && muted) toggleMute();       // turning the radio on shouldn't leave the game muted
     return radio.idx ? '📻 '+STATIONS[radio.idx-1].name : '📻 Radio off';
   }
 
+  function applyRadioOnly(){ if(ctx) T(master.gain, settings.radioOnly ? 0 : 1, 0.05); }
   function toggleMute(){
     muted = !muted;
     try{ localStorage.setItem('pizza-rush-muted', muted?'1':'0'); }catch(e){}
-    if(ctx) T(master.gain, muted?0:VOL, 0.03);
+    if(ctx) T(outG.gain, muted?0:VOL, 0.03);
     const b = document.getElementById('sound-btn');
     if(b) b.textContent = muted ? '🔇' : '🔊';
     return muted;
@@ -13247,9 +13468,10 @@ const SFX = (function(){
       T(e.filter.frequency, prof.cut[0] + (prof.cut[1]-prof.cut[0])*Math.min(1, rpm*0.6+thr*0.4), 0.08);
       T(e.gain.gain, g, 0.06);
       T(e.depth.gain, g*prof.buzz*0.6, 0.1);
-      T(e.lfo.frequency, 9 + rpm*12, 0.1);
+      T(e.lfo.frequency, prof.lope ? prof.lope[0] + rpm*(prof.lope[1]-prof.lope[0]) : 9 + rpm*12, 0.1);
+      T(e.sub.frequency, f*0.5, 0.05); T(e.subGain.gain, prof.sub||0, 0.1);
     } else {
-      T(e.gain.gain, 0, 0.08); T(e.depth.gain, 0, 0.08);
+      T(e.gain.gain, 0, 0.08); T(e.depth.gain, 0, 0.08); T(e.subGain.gain, 0, 0.08);
     }
 
     // your rotor
@@ -13358,7 +13580,7 @@ const SFX = (function(){
     }
   }
 
-  return Object.assign({ init, update, toggleMute, radioCycle, isMuted:()=>muted }, fx);
+  return Object.assign({ init, update, toggleMute, radioCycle, applyRadioOnly, isMuted:()=>muted }, fx);
 })();
 
 // Browsers only allow audio after a click/key press, so wake it up on the first one.
